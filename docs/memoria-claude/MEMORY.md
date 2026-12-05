@@ -1,0 +1,13 @@
+- [Feedback: crítica directa](feedback-directo.md) — español, señalar errores antes que confirmar
+- [Proyecto Colliers Fase 3](proyecto-colliers-fase3.md) — decisiones 15/09 y 16/09: lotes, JSON estático, pantallas auth con diseño Login, bloqueo 15 min, staging
+- [Sin push sin aprobación](feedback-sin-push.md) — Colliers: todo local, no push a main hasta que Jonas apruebe
+- [Punto de retome](progreso-colliers.md) — leer PROGRESO.md, BACKLOG.md y docs/progreso/ del último día; estado al 23/10 (todo subido hasta 2b42b6f, OPcache bloqueante)
+- [Decisiones del 22/10](decisiones-colliers-22-10.md) — 2FA solo Administración, rol Editor a confirmar con cliente, pie como el corporativo
+- [Decisiones del 20/09](decisiones-colliers-20-09.md) — martillero solo sus remates, «06 Usuarios», habilitación única apagada y configurable, PDF de reportes fuera de alcance; «cerrar remate completo» pendiente de Jonas
+- [Datos del sandbox](servidor-sandbox-colliers.md) — dominio, base MariaDB 11.4.13, handler PHP, deploy; no van al repo público
+- [Arnés liviano](feedback-arnes-liviano.md) — un proceso por ancho, escritorio primero; avisar para liberar memoria
+- [Pasos para el servidor](feedback-pasos-servidor.md) — numerados, listos para cPanel, sin explicaciones largas
+- [Sin URL ni estados falsos](feedback-sin-urls.md) — criterio de Jonas: nada de URL ni pasos adivinados; recorrido-roles.mjs en verde antes de decir «listo»
+- [Decisiones del 18/10](decisiones-colliers-18-10.md) — presencia solo en la sala, nombre o empresa sin RUT/correo, nombres fuera del JSON público, menú solo con páginas reales
+- [Idioma inglés 20/10](decisiones-colliers-20-10-idioma.md) — solo exterior, /en + cookie, correos en español, conmutador en todas las cabeceras, glosario aprobado, cómo quedó construido
+- [Trampas del entorno](feedback-trampas-entorno.md) — Git Bash: barras invertidas, /en convertido en ruta, python cuelga; foto del HTML antes de refactorizar
