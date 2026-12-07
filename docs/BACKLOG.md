@@ -32,7 +32,7 @@ nota *(verifica Jonas en el sandbox)*.
 | O | Reportes | En progreso | 8/9 |
 | P | Seguridad | En progreso | 8/13 |
 | Q | QA y carga | Pendiente | 0/6 |
-| R | Despliegue a producción ⚠️ | Pendiente (**OPcache bloqueante** para el remate en vivo) | 0/11 |
+| R | Despliegue a producción ⚠️ | En progreso (**OPcache bloqueante** para el remate en vivo) | 1/12 |
 | S | Documentación | Pendiente | 0/4 |
 
 ## Orden de ejecución acordado
@@ -505,8 +505,15 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
 - [ ] Arnés visual completo sobre datos reales
 - [ ] Pruebas finales de Jonas (sin agentes de QA)
 
-## R — Despliegue a producción · Pendiente
+## R — Despliegue a producción · En progreso
 
+- [x] **Programador sin procesos externos** *(07/12)*: producción (sinc.cl) deshabilita `proc_open` y `popen` también en
+      CLI, y `Schedule::command()` lanza cada comando con Symfony Process (fallaba con «The Process class relies on
+      proc_open» y la consola igual decía DONE). Todas las tareas de `routes/console.php` pasan a
+      `Schedule::call(fn () => Artisan::call(...))`, mismo nombre, frecuencia y `withoutOverlapping`; la cola va al final.
+      Verificado: `schedule:run` con `-d disable_functions=proc_open,popen` corre latido, liquidación y cola sin errores
+      (la versión anterior reproduce el error); prueba que impide volver a `Schedule::command()`. `colliers:diagnostico`
+      no usa procesos. Falta: ver el latido en el `colliers:diagnostico` de producción (Jonas)
 - [ ] Dominio definitivo (subdominio de Colliers) y HTTPS
 - [ ] `.env` de producción: `APP_DEBUG=false`, `APP_ENV=production` (así el sitio se indexa: fuera de producción lleva noindex)
 - [ ] Handler PHP 8.4 activo

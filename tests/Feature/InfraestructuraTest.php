@@ -112,9 +112,38 @@ class InfraestructuraTest extends TestCase
     {
         $this->artisan('schedule:list')
             ->expectsOutputToContain('latido-programador')
-            ->expectsOutputToContain('queue:work --stop-when-empty')
-            ->expectsOutputToContain('colliers:recordatorios')
-            ->expectsOutputToContain('colliers:actualizar-uf');
+            ->expectsOutputToContain('liquidar-lotes')
+            ->expectsOutputToContain('cola-por-minuto')
+            ->expectsOutputToContain('recordatorios')
+            ->expectsOutputToContain('actualizar-uf')
+            ->expectsOutputToContain('limpiar-temporales');
+    }
+
+    /** Producción (sinc.cl) deshabilita proc_open y popen: ninguna tarea puede lanzarse como proceso aparte. */
+    public function test_ninguna_tarea_del_programador_lanza_un_proceso(): void
+    {
+        $eventos = app(\Illuminate\Console\Scheduling\Schedule::class)->events();
+
+        $this->assertCount(6, $eventos);
+        foreach ($eventos as $evento) {
+            $this->assertInstanceOf(\Illuminate\Console\Scheduling\CallbackEvent::class, $evento, $evento->getSummaryForDisplay());
+            $this->assertNull($evento->command, $evento->getSummaryForDisplay());
+        }
+    }
+
+    /** La tarea de la cola corre queue:work dentro del mismo proceso, con las opciones de siempre. */
+    public function test_la_cola_del_programador_corre_en_el_mismo_proceso(): void
+    {
+        \Illuminate\Support\Facades\Artisan::shouldReceive('call')->once()->with('queue:work', [
+            '--stop-when-empty' => true,
+            '--max-time' => 50,
+            '--tries' => 3,
+            '--backoff' => 60,
+        ])->andReturn(0);
+
+        $cola = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($evento) => $evento->description === 'cola-por-minuto');
+        $cola->run($this->app);
     }
 
     public function test_crear_martillero_con_clave_temporal_de_un_solo_uso(): void
