@@ -1,6 +1,6 @@
 # PROGRESO — Remates Colliers · Fase 3
 
-> Punto de retome. Última actualización: **2026-10-23.**
+> Punto de retome. Última actualización: **2026-12-09.**
 > Leer junto con `CLAUDE.md` (reglas) y **`docs/BACKLOG.md` (estado vivo de cada tarea)**.
 > El detalle de cada jornada está en `docs/progreso/AAAA-MM-DD.md`.
 
@@ -8,6 +8,12 @@
 
 ## 0. Para retomar en 30 segundos
 
+- **09/12 (producción en línea desde el 07/12 en subastas.colliers.cl):** `colliers:prueba-produccion` (respaldo PDO,
+  remate de prueba oculto, N postores `pruebas+N@`, carga con `Http::pool`, cierre por cron, guardia de correos, informe) y
+  `colliers:prueba-produccion:limpiar` (borra solo lo registrado en `pruebas_produccion`, compara conteos). UF con la CMF
+  como primera fuente (`CMF_API_KEY`) y aviso del diagnóstico a los 2 días. Migración nueva: `pruebas_produccion` +
+  `users.es_prueba`. **Falta: correrla en producción (Jonas).** Detalle y precauciones: `docs/progreso/2026-12-09.md`.
+  PHP de este equipo: no hay PHP 8.4 instalado; se usa uno portable (gd y zip bloqueados por Windows: 13 pruebas no corren aquí).
 - **Estado (23/10):** T, B, C, I, G y L completos. J, D, K, V, H, M, N, O, P y E/F hechos y probados en local; lo que
   falta de ellos se prueba en el sandbox (Jonas) o espera al cliente. Q, R y S sin empezar. Estado fino: `docs/BACKLOG.md`.
 - **Todo subido a `main` el 23/10** (aprobado por Jonas), incluido este cierre: nada local sin push. El push anterior fue

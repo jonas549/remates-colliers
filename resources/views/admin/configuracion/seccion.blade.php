@@ -91,7 +91,7 @@
                 <div class="admin-seccion__cabeza"><h2 class="admin-seccion__titulo">Unidad de fomento</h2></div>
                 <p class="admin-gestion__nota">
                     Valor vigente: {{ $valores['uf_valor'] ? '$' . number_format((float) $valores['uf_valor'], 2, ',', '.') : 'sin valor' }}{{ $valores['uf_fecha'] ? ' del ' . Formato::dia(\Carbon\CarbonImmutable::parse($valores['uf_fecha'], Formato::ZONA)) : '' }}.
-                    Con fuente automática se actualiza cada hora desde mindicador.cl; si el servidor no puede salir a Internet, se mantiene el último valor.
+                    Con fuente automática se actualiza cada hora desde la CMF (si hay CMF_API_KEY) o mindicador.cl; si ninguna responde, se mantiene el último valor.
                 </p>
                 <form method="POST" action="{{ route('admin.configuracion.actualizar-uf') }}" class="formulario-en-linea">
                     @csrf

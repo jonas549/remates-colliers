@@ -56,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
         // Bloque M: correos por la cola y su bitácora.
         Event::subscribe(\App\Listeners\EnviarAvisos::class);
         Event::subscribe(\App\Listeners\RegistroDeNotificaciones::class);
+        // Prueba de producción (09/12): mientras corre, ningún correo sale fuera del buzón de prueba.
+        Event::listen(\Illuminate\Mail\Events\MessageSending::class, [\App\Pruebas\GuardiaCorreo::class, 'handle']);
 
         RateLimiter::for('pujas', fn (Request $request) => Limit::perMinute(config('colliers.limites.pujas_por_minuto'))
             ->by('puja:' . ($request->user()?->id ?? $request->ip())));

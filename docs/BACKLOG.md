@@ -1,6 +1,6 @@
 # BACKLOG — Remates Colliers · Fase 3
 
-> **Registro vivo del avance.** Última actualización: **2026-10-23** (cierre: documentos al día, límite de envíos del registro, L y parte de P verificados; **OPcache es bloqueante** para el remate en vivo, ver R).
+> **Registro vivo del avance.** Última actualización: **2026-12-09** (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
 > Se actualiza en el mismo commit que termina cada tarea (contrato de trabajo, `CLAUDE.md` §4).
 > Si este archivo y `CLAUDE.md` §8/§10 no coinciden, **manda este archivo**.
 
@@ -32,7 +32,7 @@ nota *(verifica Jonas en el sandbox)*.
 | O | Reportes | En progreso | 8/9 |
 | P | Seguridad | En progreso | 8/13 |
 | Q | QA y carga | Pendiente | 0/6 |
-| R | Despliegue a producción ⚠️ | En progreso (**OPcache bloqueante** para el remate en vivo) | 1/12 |
+| R | Despliegue a producción ⚠️ | En progreso (**OPcache bloqueante** para el remate en vivo) | 3/15 |
 | S | Documentación | Pendiente | 0/4 |
 
 ## Orden de ejecución acordado
@@ -498,9 +498,9 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
 
 ## Q — QA y carga · Pendiente
 
-- [ ] Carga: 10 postores concurrentes pujando
+- [ ] Carga: 10 postores concurrentes pujando — herramienta lista y probada en local (`colliers:prueba-produccion`, 09/12); **falta correrla en producción (Jonas)** y pegar el informe
 - [ ] Carga: espectadores públicos sin tope sobre el JSON estático
-- [ ] Remate completo de punta a punta en el sandbox
+- [ ] Remate completo de punta a punta — en producción con `colliers:prueba-produccion` + `:limpiar` (creación, pujas, cierre por cron, correos al buzón de prueba, borrado con diferencia 0); probado en local, **falta la corrida en producción (Jonas)**
 - [ ] Cierre con varios lotes
 - [ ] Arnés visual completo sobre datos reales
 - [ ] Pruebas finales de Jonas (sin agentes de QA)
@@ -514,6 +514,17 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
       Verificado: `schedule:run` con `-d disable_functions=proc_open,popen` corre latido, liquidación y cola sin errores
       (la versión anterior reproduce el error); prueba que impide volver a `Schedule::command()`. `colliers:diagnostico`
       no usa procesos. Falta: ver el latido en el `colliers:diagnostico` de producción (Jonas)
+- [x] **Prueba de producción y su limpieza** *(09/12)*: `colliers:prueba-produccion` respalda la base con PHP/PDO, cuenta
+      todas las tablas, crea un remate de prueba oculto con N postores de prueba (`users.es_prueba`, buzón+N@), carga real
+      con `Http::pool`, cierre por el cron y la cola, guardia que aborta todo correo fuera del buzón, verificación e informe;
+      `colliers:prueba-produccion:limpiar` borra solo lo registrado en `pruebas_produccion` y compara conteos. Verificado:
+      7 pruebas en SQLite y en MariaDB 10.4 (punta a punta con APP_ENV=production, limpieza con diferencia 0), respaldo
+      restaurado en MariaDB con conteos idénticos. Detalle: `docs/progreso/2026-12-09.md`
+- [x] **UF con fuentes de respaldo** *(09/12)*: CMF (`CMF_API_KEY`) y mindicador.cl en el orden de `COLLIERS_UF_FUENTES`,
+      timeout corto y un reintento; `colliers:diagnostico` avisa si la UF tiene más de 2 días. Verificado con pruebas
+      (respuesta de la CMF simulada con su formato documentado)
+- [ ] `CMF_API_KEY` en el `.env` de producción y `colliers:actualizar-uf --forzar` con «fuente: cmf» (Jonas; la key es
+      gratuita en api.cmfchile.cl)
 - [ ] Dominio definitivo (subdominio de Colliers) y HTTPS
 - [ ] `.env` de producción: `APP_DEBUG=false`, `APP_ENV=production` (así el sitio se indexa: fuera de producción lleva noindex)
 - [ ] Handler PHP 8.4 activo

@@ -90,7 +90,7 @@ class Configuracion extends Model
         'banco_rut_titular' => ['valor' => '', 'tipo' => 'texto', 'grupo' => 'banco', 'etiqueta' => 'RUT del titular', 'descripcion' => ''],
         'vale_vista_direccion' => ['valor' => '', 'tipo' => 'texto', 'grupo' => 'banco', 'etiqueta' => 'Dirección de entrega del vale a la vista', 'descripcion' => ''],
         // UF
-        'uf_fuente' => ['valor' => 'mindicador', 'tipo' => 'opcion', 'grupo' => 'uf', 'etiqueta' => 'Fuente del valor', 'opciones' => ['mindicador' => 'Automática (mindicador.cl, cada hora)', 'manual' => 'Manual (el valor de abajo)'], 'descripcion' => 'La UF se muestra solo como referencia: las pujas y garantías son en pesos.'],
+        'uf_fuente' => ['valor' => 'mindicador', 'tipo' => 'opcion', 'grupo' => 'uf', 'etiqueta' => 'Fuente del valor', 'opciones' => ['mindicador' => 'Automática (CMF o mindicador.cl, cada hora)', 'manual' => 'Manual (el valor de abajo)'], 'descripcion' => 'La UF se muestra solo como referencia: las pujas y garantías son en pesos.'],
         'uf_valor' => ['valor' => '', 'tipo' => 'decimal', 'grupo' => 'uf', 'etiqueta' => 'Valor de la UF (CLP)', 'min' => 0, 'descripcion' => 'Con fuente automática lo actualiza el sistema. Vacío: el sitio no muestra referencias en UF.'],
         'uf_fecha' => ['valor' => '', 'tipo' => 'texto', 'grupo' => 'uf', 'etiqueta' => 'Fecha del valor', 'solo_lectura' => true, 'descripcion' => ''],
         // Contacto y legales

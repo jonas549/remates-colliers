@@ -130,6 +130,14 @@ class Diagnostico extends Command
             : "Programador de tareas: último latido hace {$hace} s", critico: false);
         $this->revisar(config('queue.default') === 'database', 'Cola en base de datos (QUEUE_CONNECTION=database)');
 
+        // UF de referencia (09/12): quedó pegada en producción porque mindicador.cl no responde desde el servidor.
+        $this->seccion('UF de referencia');
+        try {
+            $this->revisarUf();
+        } catch (\Throwable $e) {
+            $this->revisar(false, 'UF: no se pudo revisar (' . $e->getMessage() . ')', critico: false);
+        }
+
         $this->newLine();
         if ($this->errores) {
             $this->error("{$this->errores} error(es) crítico(s), {$this->avisos} aviso(s).");
@@ -139,6 +147,31 @@ class Diagnostico extends Command
         $this->info("Sin errores críticos. {$this->avisos} aviso(s).");
 
         return self::SUCCESS;
+    }
+
+    private function revisarUf(): void
+    {
+        $automatica = \App\Models\Configuracion::valor('uf_fuente') === 'mindicador';
+        $fecha = (string) \App\Models\Configuracion::valor('uf_fecha');
+        $fuentes = implode(', ', (array) config('colliers.uf.fuentes'));
+        $this->revisar(true, 'Fuente: ' . ($automatica ? "automática ({$fuentes})" : 'manual'));
+        if ($automatica && in_array('cmf', (array) config('colliers.uf.fuentes'), true)) {
+            $this->revisar(filled(config('colliers.uf.cmf_api_key')), 'CMF_API_KEY definida (sin ella se salta la CMF)', critico: false);
+        }
+        if (! $automatica) {
+            return;
+        }
+        if ($fecha === '' || ! \App\Models\Configuracion::valor('uf_valor')) {
+            $this->revisar(false, 'UF sin valor: corre php artisan colliers:actualizar-uf --forzar', critico: false);
+
+            return;
+        }
+        $hoy = \Carbon\CarbonImmutable::now(config('colliers.zona_visualizacion'))->startOfDay();
+        $dias = (int) \Carbon\CarbonImmutable::parse($fecha, config('colliers.zona_visualizacion'))->startOfDay()->diffInDays($hoy, true);
+        $maximo = (int) config('colliers.uf.dias_aviso', 2);
+        $this->revisar($dias <= $maximo, $dias <= $maximo
+            ? "UF del {$fecha} (hace {$dias} día(s))"
+            : "UF desactualizada: es del {$fecha}, hace {$dias} días (más de {$maximo}). Revisa CMF_API_KEY y corre colliers:actualizar-uf --forzar", critico: false);
     }
 
     private function seccion(string $titulo): void

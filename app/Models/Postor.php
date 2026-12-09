@@ -26,10 +26,10 @@ class Postor extends Model
 {
     use TieneRutCifrado;
 
-    /** Sin los postores de «Crear subasta de prueba»: no son clientes y no cuentan en el panel ni en los reportes. */
+    /** Sin los postores de prueba (panel y `colliers:prueba-produccion`): no son clientes y no cuentan en el panel ni en los reportes. */
     public function scopeReales(\Illuminate\Database\Eloquent\Builder $query): void
     {
-        $query->whereHas('user', fn ($q) => $q->where('email', 'not like', '%@' . \App\Remates\RemateDePrueba::DOMINIO_CORREO));
+        $query->whereHas('user', fn ($q) => $q->where('email', 'not like', '%@' . \App\Remates\RemateDePrueba::DOMINIO_CORREO)->where('es_prueba', false));
     }
 
     public const TIPO_NATURAL = 'natural';

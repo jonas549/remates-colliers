@@ -10,6 +10,7 @@ use App\Events\RematePublicado;
 use App\Correo\Avisos;
 use App\Models\Configuracion;
 use App\Models\Lote;
+use App\Models\PruebaProduccion;
 use App\Models\Puja;
 use App\Models\Remate;
 use App\Models\Suscripcion;
@@ -69,7 +70,10 @@ class EnviarAvisos
     public function lote(LoteLiquidado $evento): void
     {
         $lote = $evento->lote->fresh(['remate', 'adjudicacion.user']);
-        if ($lote->remate->es_demostracion) {
+        // Los remates de prueba no envían correos, salvo los de `colliers:prueba-produccion` (09/12), que prueban justamente
+        // esto: van a los postores de prueba (buzón de prueba) y el resumen de administración al mismo buzón.
+        $prueba = PruebaProduccion::deRemate($lote->remate);
+        if ($lote->remate->es_demostracion && $prueba === null) {
             return;
         }
         $ahora = CarbonImmutable::now('UTC');
@@ -92,8 +96,8 @@ class EnviarAvisos
         // Un solo correo a la administración, con todos los lotes, cuando el remate queda cerrado.
         if ($lote->remate->fresh()->estado === Remate::ESTADO_FINALIZADO) {
             $resumen = new ResumenRemateAviso($lote->remate);
-            $this->enviar($resumen, function () use ($lote, $resumen, $ahora) {
-                $this->administracion($resumen);
+            $this->enviar($resumen, function () use ($lote, $resumen, $ahora, $prueba) {
+                $this->administracion($resumen, $prueba);
                 $lote->adjudicacion?->forceFill(['notificado_admin_en' => $ahora])->save();
             });
         }
@@ -117,9 +121,14 @@ class EnviarAvisos
         $this->seguro($envio);
     }
 
-    /** Al correo de avisos de Configuración o, si está vacío, a todos los administradores activos. */
-    private function administracion(object $aviso): void
+    /** Al correo de avisos de Configuración o, si está vacío, a todos los administradores activos (en una prueba: al buzón). */
+    private function administracion(object $aviso, ?PruebaProduccion $prueba = null): void
     {
+        if ($prueba !== null) {
+            Notification::route('mail', $prueba->correoCon('admin'))->notify($aviso);
+
+            return;
+        }
         $correo = Configuracion::valor('correo_avisos_admin');
         if (filled($correo)) {
             Notification::route('mail', $correo)->notify($aviso);

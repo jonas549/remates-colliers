@@ -3,25 +3,28 @@
 namespace App\Console\Commands;
 
 use App\Models\Configuracion;
+use App\Support\FuentesUf;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Http;
-use Throwable;
+use RuntimeException;
 
 /**
- * Actualiza el valor de la UF desde mindicador.cl cuando la fuente configurada es automática (Bloque V).
- * El programador lo ejecuta cada hora; solo consulta si el valor guardado no es el de hoy. Si el hosting bloquea HTTP
- * saliente o el servicio no responde, el valor anterior se mantiene (la UF es solo referencia visual).
+ * Actualiza el valor de la UF cuando la fuente configurada es automática (Bloque V). El programador lo ejecuta cada
+ * hora; solo consulta si el valor guardado no es el de hoy. Desde el 09/12 prueba varias fuentes en orden
+ * (App\Support\FuentesUf: CMF y mindicador.cl): mindicador.cl no responde desde el servidor de producción.
+ * Si ninguna responde, el valor anterior se mantiene (la UF es solo referencia visual) y colliers:diagnostico avisa
+ * cuando pasa de 2 días.
  */
 class ActualizarUf extends Command
 {
     protected $signature = 'colliers:actualizar-uf {--forzar : Consultar aunque la fuente sea manual o el valor ya sea de hoy}';
 
-    protected $description = 'Actualiza la UF de referencia desde mindicador.cl';
+    protected $description = 'Actualiza la UF de referencia (CMF o mindicador.cl, en el orden configurado)';
 
-    public const URL = 'https://mindicador.cl/api/uf';
+    /** @deprecated Se mantiene por compatibilidad; las URL están en App\Support\FuentesUf. */
+    public const URL = FuentesUf::URL_MINDICADOR;
 
-    public function handle(): int
+    public function handle(FuentesUf $fuentes): int
     {
         $forzar = (bool) $this->option('forzar');
         if (! $forzar && Configuracion::valor('uf_fuente') !== 'mindicador') {
@@ -37,24 +40,19 @@ class ActualizarUf extends Command
         }
 
         try {
-            $respuesta = Http::timeout(10)->acceptJson()->get(self::URL)->throw();
-            $valor = $respuesta->json('serie.0.valor');
-            $fecha = $respuesta->json('serie.0.fecha');
-        } catch (Throwable $e) {
-            $this->error('No se pudo consultar mindicador.cl: ' . $e->getMessage());
+            ['valor' => $valor, 'fecha' => $dia, 'fuente' => $fuente] = $fuentes->obtener();
+        } catch (RuntimeException $e) {
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
-        if (! is_numeric($valor) || (float) $valor < 1000 || ! is_string($fecha)) {
-            $this->error('Respuesta inesperada de mindicador.cl.');
-
-            return self::FAILURE;
+        foreach ($fuentes->errores as $nombre => $error) {
+            $this->warn("Fuente {$nombre} sin respuesta: {$error}");
         }
 
-        $dia = CarbonImmutable::parse($fecha)->setTimezone('America/Santiago')->toDateString();
-        Configuracion::guardar('uf_valor', number_format((float) $valor, 2, '.', ''));
+        Configuracion::guardar('uf_valor', number_format($valor, 2, '.', ''));
         Configuracion::guardar('uf_fecha', $dia);
-        $this->info("UF del {$dia}: $" . number_format((float) $valor, 2, ',', '.'));
+        $this->info("UF del {$dia}: $" . number_format($valor, 2, ',', '.') . " (fuente: {$fuente})");
 
         return self::SUCCESS;
     }

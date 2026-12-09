@@ -65,6 +65,7 @@ class User extends Authenticatable implements \Illuminate\Contracts\Translation\
             'debe_cambiar_clave' => 'boolean',
             'intentos_fallidos' => 'integer',
             'bloqueado_hasta' => FechaUtc::class,
+            'es_prueba' => 'boolean',
         ];
     }
 
@@ -73,10 +74,13 @@ class User extends Authenticatable implements \Illuminate\Contracts\Translation\
         return $this->rol === self::ROL_ADMIN;
     }
 
-    /** Postor creado por «Crear subasta de prueba» (App\Remates\RemateDePrueba): solo existe para su remate de prueba. */
+    /**
+     * Postor que solo existe para un remate de prueba: los de «Crear subasta de prueba» (App\Remates\RemateDePrueba,
+     * por el dominio del correo) y los de `colliers:prueba-produccion` (columna `es_prueba`, 09/12).
+     */
     public function esDePrueba(): bool
     {
-        return str_ends_with((string) $this->email, '@' . \App\Remates\RemateDePrueba::DOMINIO_CORREO);
+        return (bool) $this->es_prueba || str_ends_with((string) $this->email, '@' . \App\Remates\RemateDePrueba::DOMINIO_CORREO);
     }
 
     /** Cuenta interna del panel (administración, martillero o editor), no un postor. */

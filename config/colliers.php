@@ -43,6 +43,19 @@ return [
      */
     'medir_puja' => (bool) env('COLLIERS_MEDIR_PUJA', false),
 
+    /*
+     * UF de referencia (colliers:actualizar-uf, cada hora). 09/12: mindicador.cl no responde desde el servidor de
+     * producción (curl 28), así que hay fuentes en orden de respaldo. `cmf` = API de la CMF (api.cmfchile.cl), necesita
+     * API key gratuita (se pide en api.cmfchile.cl); sin key se salta. Orden configurable: COLLIERS_UF_FUENTES=cmf,mindicador.
+     */
+    'uf' => [
+        'fuentes' => array_values(array_filter(array_map('trim', explode(',', (string) env('COLLIERS_UF_FUENTES', 'cmf,mindicador'))))),
+        'cmf_api_key' => env('CMF_API_KEY'),
+        'timeout' => (int) env('COLLIERS_UF_TIMEOUT', 6),
+        // Más días que esto sin actualizar: colliers:diagnostico avisa.
+        'dias_aviso' => 2,
+    ],
+
     'tiempo_real' => [
         'driver' => env('COLLIERS_TIEMPO_REAL', 'json'),
         'carpeta' => env('COLLIERS_TIEMPO_REAL_CARPETA', public_path('tiempo-real')),

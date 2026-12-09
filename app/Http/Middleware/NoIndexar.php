@@ -16,7 +16,9 @@ class NoIndexar
     public function handle(Request $request, Closure $next): Response
     {
         $respuesta = $next($request);
-        if (! app()->isProduction()) {
+        // También en producción, las páginas de un remate de prueba (09/12): solo se llega con el enlace directo.
+        $remate = $request->route()?->parameter('remate');
+        if (! app()->isProduction() || ($remate instanceof \App\Models\Remate && $remate->es_demostracion)) {
             $respuesta->headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 
