@@ -196,6 +196,10 @@ Route::prefix('admin')->name('admin.')->middleware(['permiso:panel', 'clave.vige
         Route::post('/subastas/{remate}/cancelar', [RematesController::class, 'cancelar'])->name('remates.cancelar');
         Route::post('/subastas/{remate}/cerrar-ahora', [RematesController::class, 'cerrarAhora'])->name('remates.cerrar-ahora');
     });
+    // Borrar un remate cualquiera que no esté en vivo (10/12): pide escribir el folio y deja respaldo (App\Remates\BorrarRemate).
+    Route::middleware('permiso:remates.borrar')->group(function () {
+        Route::delete('/subastas/{remate}', [RematesController::class, 'destroy'])->name('remates.destroy');
+    });
     // Subasta de prueba lista para usar (fuera de producción): el servicio se niega si APP_ENV=production.
     Route::middleware('permiso:remates.prueba')->group(function () {
         Route::post('/subastas/prueba', [RematesController::class, 'crearPrueba'])->name('remates.crear-prueba');

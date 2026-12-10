@@ -15,4 +15,7 @@ use App\Models\Remate;
 interface Emisor
 {
     public function publicarEstado(Remate $remate): void;
+
+    /** Deja de publicar el estado de un remate que ya no existe (borrado desde el panel). */
+    public function retirarEstado(Remate $remate): void;
 }

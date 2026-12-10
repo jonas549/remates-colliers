@@ -28,6 +28,8 @@ final class Permisos
         'remates.publicar' => [User::ROL_ADMIN, User::ROL_EDITOR],
         // Cancelar un remate y «Cerrar ahora» (cierre anticipado).
         'remates.cerrar' => [User::ROL_ADMIN],
+        // Borrar un remate con todo lo suyo (10/12, pedido del cliente): deja respaldo JSON y queda en la bitácora.
+        'remates.borrar' => [User::ROL_ADMIN],
         // Subastas de prueba: crean postores con clave.
         'remates.prueba' => [User::ROL_ADMIN],
         // Panel en vivo (el martillero, solo el de sus remates).

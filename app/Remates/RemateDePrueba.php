@@ -183,28 +183,39 @@ class RemateDePrueba
             $remate->lotes()->delete();
             $remate->delete();
 
-            // Los postores de prueba solo existen para este remate: se borran con su rastro (la bitácora de accesos y
-            // la de correos apuntan a `users` con restrict, y la sesión abierta también).
-            foreach (User::whereIn('id', $usuarios)->where('email', 'like', '%@' . self::DOMINIO_CORREO)->get() as $user) {
-                $user->postor?->documentos()->delete();
-                $user->postor?->delete();
-                AccessLog::where('user_id', $user->id)->delete();
-                NotificacionLog::where('user_id', $user->id)->delete();
-                Suscripcion::where('email', $user->email)->delete();
-                DB::table('sessions')->where('user_id', $user->id)->delete();
-                $user->delete();
-            }
+            $this->borrarPostoresDePrueba($usuarios);
         });
 
         // El JSON público del remate deja de tener sentido cuando el remate ya no existe.
         try {
-            $archivo = rtrim((string) config('colliers.tiempo_real.carpeta'), '/\\') . DIRECTORY_SEPARATOR . $remate->slug . '.json';
-            if (is_file($archivo)) {
-                @unlink($archivo);
-            }
+            $this->emisor->retirarEstado($remate);
         } catch (Throwable $e) {
             report($e);
         }
+    }
+
+    /**
+     * Los postores de prueba solo existen para su remate: se borran con su rastro (la bitácora de accesos y la de
+     * correos apuntan a `users` con restrict, y la sesión abierta también). De la lista recibida solo se tocan los
+     * correos @demo.colliers.test: un usuario real nunca se borra aquí. Se llama dentro de la transacción del borrado.
+     *
+     * @param  list<int>  $usuarios
+     */
+    public function borrarPostoresDePrueba(array $usuarios): int
+    {
+        $borrados = 0;
+        foreach (User::whereIn('id', $usuarios)->where('email', 'like', '%@' . self::DOMINIO_CORREO)->get() as $user) {
+            $user->postor?->documentos()->delete();
+            $user->postor?->delete();
+            AccessLog::where('user_id', $user->id)->delete();
+            NotificacionLog::where('user_id', $user->id)->delete();
+            Suscripcion::where('email', $user->email)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $user->delete();
+            $borrados++;
+        }
+
+        return $borrados;
     }
 
     /** RUT válido que no existe todavía (rango alto para no chocar con RUT reales de prueba). */

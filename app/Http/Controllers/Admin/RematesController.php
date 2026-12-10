@@ -8,6 +8,7 @@ use App\Models\Configuracion;
 use App\Models\Lote;
 use App\Models\Remate;
 use App\Models\User;
+use App\Remates\BorrarRemate;
 use App\Remates\FormularioRemate;
 use App\Remates\GestionRemates;
 use App\Remates\PresentacionRemate;
@@ -153,6 +154,18 @@ class RematesController extends Controller
         return redirect()->route('admin.subastas')->with('estado', "Subasta de prueba {$folio} borrada con sus postores.");
     }
 
+    /** «Borrar remate» (10/12): cualquier remate que no esté en vivo, con el folio escrito a mano como confirmación. */
+    public function destroy(Request $request, Remate $remate, BorrarRemate $borrar): RedirectResponse
+    {
+        try {
+            $hecho = $borrar->borrar($remate, $request->user(), (string) $request->input('folio', ''), $request->ip(), $request->userAgent());
+        } catch (DomainException $e) {
+            return redirect()->route('admin.remates.show', $remate)->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.subastas')->with('estado', "Remate {$hecho['folio']} borrado. Respaldo: {$hecho['archivo']}");
+    }
+
     public function show(Request $request, Remate $remate): View
     {
         $remate->load(['lotes.imagenes', 'martillero', 'documentos.lote', 'garantias', 'remateOrigen', 'republicaciones']);
@@ -171,6 +184,10 @@ class RematesController extends Controller
             'postoresPrueba' => $remate->es_demostracion && $user->tienePermiso('remates.prueba') ? app(RemateDePrueba::class)->postores($remate) : [],
             'clavePrueba' => (session('clave_prueba')['remate'] ?? null) === $remate->id ? session('clave_prueba')['clave'] : null,
             'puedeEditar' => $puedeEditar,
+            // «Borrar remate»: solo administración y solo fuera de vivo; el modal dice qué se borra o por qué no se puede.
+            'borrado' => $user->tienePermiso('remates.borrar') && ! ($borrar = app(BorrarRemate::class))->estaEnVivo($remate, $ahora)
+                ? $borrar->resumen($remate) + ['impedimento' => $borrar->impedimento($remate, $ahora)]
+                : null,
             'fila' => PresentacionRemate::fila($remate, $ahora),
             'vista' => $remate->estadoVisible($ahora),
             'editable' => $remate->condicionesEditables($ahora),

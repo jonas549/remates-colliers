@@ -18,7 +18,7 @@
     $publico = in_array($vista, [Remate::VISTA_PROXIMO, Remate::VISTA_EN_VIVO, Remate::VISTA_ADJUDICADO, Remate::VISTA_CERRADO], true);
 @endphp
 <x-layouts.admin seccion="subastas" :titulo="$remate->folio" clase-cuerpo="placeholder-claro">
-    <div x-data="{ cancelar: false }" @keydown.escape.window="cancelar = false">
+    <div x-data="{ cancelar: false, borrar: false }" @keydown.escape.window="cancelar = false; borrar = false">
         <div class="admin-encabezado">
             <div class="admin-encabezado__texto">
                 <div class="admin-gestion__migas"><a href="{{ route('admin.subastas') }}">Subastas</a> / {{ $remate->folio }}</div>
@@ -63,6 +63,10 @@
                 @endif
                 @if ($puedeCerrar && $puedeCancelar)
                     <button type="button" class="admin-accion admin-accion--peligro" @click="cancelar = true">Cancelar remate</button>
+                @endif
+                {{-- Borrar remate (10/12): solo administración y nunca en vivo (el controlador no lo entrega en ese caso). --}}
+                @if ($borrado)
+                    <button type="button" class="admin-accion admin-accion--peligro" @click="borrar = true">Borrar remate</button>
                 @endif
             </div>
         </div>
@@ -273,6 +277,50 @@
                             <button type="submit" class="admin-modal__confirmar">Cancelar remate</button>
                             <button type="button" class="admin-modal__cancelar" @click="cancelar = false">Volver</button>
                         </div>
+                    </div>
+                </form>
+            </div>
+        </template>
+        @endif
+
+        @if ($borrado)
+        @php
+            $cuenta = fn (int $n, string $uno, string $varios) => $n . ' ' . ($n === 1 ? $uno : $varios);
+        @endphp
+        <template x-if="borrar">
+            <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-borrar">
+                <form method="POST" action="{{ route('admin.remates.destroy', $remate) }}" class="admin-modal__caja" x-data="{ folio: '' }"
+                    x-init="$nextTick(() => ($el.querySelector('input[name=folio]') ?? $el.querySelector('.admin-modal__cancelar')).focus())">
+                    @csrf
+                    @method('DELETE')
+                    <div class="admin-modal__cabeza">
+                        <div class="admin-modal__kicker">ACCIÓN IRREVERSIBLE</div>
+                        <h2 class="admin-modal__titulo" id="titulo-borrar">Borrar el remate</h2>
+                    </div>
+                    <div class="admin-modal__cuerpo">
+                        @if ($borrado['impedimento'])
+                            <p class="admin-modal__texto">{{ $borrado['impedimento'] }}</p>
+                            <div class="admin-modal__botones">
+                                <button type="button" class="admin-modal__cancelar" @click="borrar = false">Volver</button>
+                            </div>
+                        @else
+                            <p class="admin-modal__texto">Vas a borrar <strong>{{ $remate->folio }} {{ $remate->titulo }}</strong> con sus
+                                {{ $cuenta($borrado['pujas'], 'puja', 'pujas') }}, {{ $cuenta($borrado['garantias'], 'garantía', 'garantías') }}
+                                y {{ $cuenta($borrado['documentos'], 'documento', 'documentos') }}. No se puede deshacer.</p>
+                            <p class="admin-modal__texto">Antes de borrar se guarda un respaldo de los datos en el servidor. Las fotos y los documentos se borran.
+                                @if ($borrado['republicaciones'] !== [])
+                                    {{ implode(', ', $borrado['republicaciones']) }} se {{ count($borrado['republicaciones']) === 1 ? 'mantiene' : 'mantienen' }}, pero deja{{ count($borrado['republicaciones']) === 1 ? '' : 'n' }} de mostrar que {{ count($borrado['republicaciones']) === 1 ? 'viene' : 'vienen' }} de este remate.
+                                @endif
+                            </p>
+                            <label>
+                                <span class="admin-modal__etiqueta">PARA CONFIRMAR, ESCRIBE EL FOLIO {{ $remate->folio }}</span>
+                                <input name="folio" x-model="folio" required autocomplete="off" spellcheck="false" class="admin-modal__input" placeholder="{{ $remate->folio }}">
+                            </label>
+                            <div class="admin-modal__botones">
+                                <button type="submit" class="admin-modal__confirmar" :disabled="folio.trim() !== @js($remate->folio)">Borrar remate</button>
+                                <button type="button" class="admin-modal__cancelar" @click="borrar = false">Volver</button>
+                            </div>
+                        @endif
                     </div>
                 </form>
             </div>

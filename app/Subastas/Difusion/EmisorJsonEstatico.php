@@ -75,6 +75,16 @@ class EmisorJsonEstatico implements Emisor
         return false;
     }
 
+    /** Borra el JSON del remate y su archivo de bloqueo. Sin archivo no hay nada que hacer. */
+    public function retirarEstado(Remate $remate): void
+    {
+        foreach ([$this->rutaDe($remate), $this->carpeta . DIRECTORY_SEPARATOR . '.bloqueo-' . $remate->slug] as $archivo) {
+            if (is_file($archivo)) {
+                @unlink($archivo);
+            }
+        }
+    }
+
     public function rutaDe(Remate $remate): string
     {
         return $this->carpeta . DIRECTORY_SEPARATOR . $remate->slug . '.json';

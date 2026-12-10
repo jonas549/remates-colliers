@@ -1,6 +1,6 @@
 # BACKLOG — Remates Colliers · Fase 3
 
-> **Registro vivo del avance.** Última actualización: **2026-12-09** (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
+> **Registro vivo del avance.** Última actualización: **2026-12-10** («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
 > Se actualiza en el mismo commit que termina cada tarea (contrato de trabajo, `CLAUDE.md` §4).
 > Si este archivo y `CLAUDE.md` §8/§10 no coinciden, **manda este archivo**.
 
@@ -21,7 +21,7 @@ nota *(verifica Jonas en el sandbox)*.
 | J | Motor de subastas en tiempo real ⚠️ | En progreso | 34/38 |
 | D | Autenticación y registro de postores | En progreso | 14/17 |
 | K | Sala de puja conectada al motor real | En progreso | 20/21 |
-| I | Remates y lotes + panel del martillero | **Completo** | 20/20 |
+| I | Remates y lotes + panel del martillero | **Completo** | 21/21 |
 | V | Configuración autoadministrable y SMTP | En progreso | 12/14 |
 | G | Postores | **Completo** | 8/8 |
 | H | Garantías | En progreso | 10/12 |
@@ -308,6 +308,7 @@ con los componentes del panel. Migración aditiva: `lotes.nota_cierre`, `remates
 - [x] **La subasta de prueba siempre tiene martillero a cargo** *(Jonas, 21/09: «el martillero no puede trabajar»)*: con un solo martillero activo se asigna solo; con varios, la franja pregunta cuál (obligatorio); sin ninguno, no se crea y la franja lleva a «06 Usuarios». La ficha muestra al martillero junto a los postores, con su correo, «Copiar» e «Ingresar como este martillero» (acceso de administración con el correo escrito). `colliers:remate-demo` con la misma regla y `--martillero=correo` *(`MartilleroTest`, `RemateDemoTest`, `tools/comparar/recorrido-roles.mjs`: administrador, martillero, dos postores y un espectador en sesiones separadas, solo con clics; 48/48 en tres corridas seguidas)*
 - [x] **Inicio del martillero: «Tus remates»** *(21/09)*: al entrar ve sus remates —también los de prueba a su cargo, marcados PRUEBA—: en vivo ahora (con el lote que corre y su cierre), próximos y últimos cerrados, cada uno con «Abrir panel en vivo». Ya no ve el resumen general (traía nombres y RUT de postores). En «Subastas» también ve sus subastas de prueba *(`MartilleroTest`; recorrido de los tres roles; usable a 375 px)*
 - [x] **Folio de la subasta de prueba demasiado largo** *(sandbox, 21/09: 500 con `1406 Data too long for column 'folio'`)*: `PRUEBA-` + sufijo sumaba 22 caracteres en un `VARCHAR(20)`; ahora `PR-` + sufijo (18). También rompía `colliers:remate-demo`, que usa el mismo servicio. SQLite no valida largos, por eso las pruebas pasaban: nuevo **`composer test:mysql`**, la suite completa contra MySQL estricto, que reproducía el error antes de la corrección (3 fallas) y queda en 163/163
+- [x] **«Borrar remate»** *(pedido del cliente, 10/12)*: botón en la ficha, solo para administración (permiso `remates.borrar`) y nunca con el remate en vivo (algún lote abierto o liquidando, o ya abrió y no terminó). El modal dice cuántas pujas, garantías y documentos se borran y pide escribir el folio exacto; el servidor también lo valida. `AppRematesBorrarRemate` borra en una transacción remate, lotes, fotos y visitas, documentos, garantías, pujas, intentos, adjudicaciones, suscripciones del remate y correos registrados sobre él, más los archivos de fotos y documentos que nadie más usa y el JSON público. Antes guarda un respaldo JSON de todas las filas en `storage/app/private/respaldos/remate-{folio}-{fecha}.json` (PHP puro) y lo anota en `access_logs` (evento `remate_borrado`: quién, cuándo, folio, título, respaldo y conteos). Nunca borra usuarios ni postores; si es de prueba borra además sus postores @demo.colliers.test, igual que «Borrar subasta de prueba» (que no cambia) *(`BorrarRemateTest` 8 pruebas, en SQLite y en MariaDB con claves foráneas reales; el modal no se probó en navegador)*
 - [x] **«Cerrar sesión» legible con el mouse encima** *(QA del 20/09, punto 6)*: `.boton-enlace:hover` lo dejaba del color del fondo marino de la barra *(`panel-remates.mjs` compara el color del texto con el del fondo)*
 
 ## V — Configuración autoadministrable y SMTP · En progreso
@@ -567,6 +568,7 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
 
 - [x] Sala con varios lotes: el aviso mínimo («El lote 1 se adjudicó en $X. Ahora se remata el lote 2.») y «LOTE N DE M» **quedan como están** *(Jonas, 20/09)*. El 21/09 pidió que el cambio de lote sea evidente: el aviso se destacó y dice el resultado para cada postor (ver K)
 - [ ] **«Cerrar el remate completo»** (hoy el panel cierra el lote que corre y los siguientes abren a su hora fija): **lo decide Jonas después; no implementar todavía** *(21/09)*
+- [ ] «Borrar remate» (10/12), decisiones tomadas para no bloquear; confirmar: **(1)** un remate desde el que se constituyó una **habilitación única** no se puede borrar (vale para todos los remates; borrarla dejaría al postor sin habilitación); **(2)** si hay remates nuevos creados desde él, se conservan y solo pierden el enlace «nuevo remate de…»; **(3)** los **comprobantes de garantía** no se borran del disco (respaldo de un pago real); sus rutas quedan en el respaldo JSON
 - [ ] Mensaje del martillero en la sala: se muestra en una franja amarilla dentro del panel de puja (escritorio) y sobre el video (móvil). ¿Sirve? (17/09)
 - [ ] Formulario «Crear subasta»: se agregó el campo REGIÓN (lo necesitan los filtros del sitio) y la garantía pasó de monto a porcentaje (acta). Ficha del remate, formulario de lote y panel del martillero no tienen diseño: se armaron con los componentes del panel (17/09)
 
