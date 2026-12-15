@@ -24,6 +24,7 @@
         </div>
 
         <x-admin.avisos />
+        <x-admin.aviso-uf />
 
         {{-- Subastas de prueba (QA del 20/09, punto 3). Solo fuera de producción: no existen para el cliente. --}}
         @if ($puedePrueba && ! app()->isProduction())
@@ -162,7 +163,7 @@
                                     @endforeach
                                 </select>
                             </label>
-                            <label class="admin-form__campo {{ $campo('youtube_video_id') }}"><span class="admin-form__etiqueta">ID DEL VIDEO DE YOUTUBE</span><input name="youtube_video_id" value="{{ old('youtube_video_id') }}" placeholder="jfKfPfyJRdk" class="admin-form__input"></label>
+                            <label class="admin-form__campo {{ $campo('youtube_video_id') }}"><span class="admin-form__etiqueta">VIDEO DE YOUTUBE (ENLACE O ID)</span><input name="youtube_video_id" value="{{ old('youtube_video_id') }}" placeholder="https://www.youtube.com/watch?v=jfKfPfyJRdk" class="admin-form__input"></label>
                             <label class="admin-form__campo"><span class="admin-form__etiqueta">MANDANTE</span><input name="atributos[mandante]" value="{{ old('atributos.mandante') }}" placeholder="Banco Consorcio" class="admin-form__input"></label>
                         </div>
 

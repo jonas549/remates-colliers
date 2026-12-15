@@ -14,6 +14,9 @@
     </div>
 
     <x-admin.avisos />
+    @if ($seccion === 'sitio')
+        <x-admin.aviso-uf detalle />
+    @endif
 
     @php
         // Margen de liquidación bajo lo seguro (21/09): la puja reintenta la conexión y tiene que alcanzar el lote
@@ -87,7 +90,7 @@
         @endif
 
         @if ($seccion === 'sitio')
-            <div class="admin-gestion__bloque">
+            <div class="admin-gestion__bloque" id="uf">
                 <div class="admin-seccion__cabeza"><h2 class="admin-seccion__titulo">Unidad de fomento</h2></div>
                 <p class="admin-gestion__nota">
                     Valor vigente: {{ $valores['uf_valor'] ? '$' . number_format((float) $valores['uf_valor'], 2, ',', '.') : 'sin valor' }}{{ $valores['uf_fecha'] ? ' del ' . Formato::dia(\Carbon\CarbonImmutable::parse($valores['uf_fecha'], Formato::ZONA)) : '' }}.

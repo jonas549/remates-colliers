@@ -54,6 +54,8 @@ return [
         'timeout' => (int) env('COLLIERS_UF_TIMEOUT', 6),
         // Más días que esto sin actualizar: colliers:diagnostico avisa.
         'dias_aviso' => 2,
+        // Más días que esto: aviso en el panel (App\Support\AvisoUf).
+        'dias_aviso_panel' => 1,
     ],
 
     'tiempo_real' => [

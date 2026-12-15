@@ -11,6 +11,8 @@
         </div>
     </div>
 
+    <x-admin.aviso-uf />
+
     <div class="admin-kpis">
         @foreach ($datos['kpis'] as [$etiqueta, $valor, $nota, $alerta])
             <div @class(['admin-kpi', 'es-alerta' => $alerta])>

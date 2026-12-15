@@ -3,17 +3,21 @@
 namespace App\Console\Commands;
 
 use App\Models\Configuracion;
+use App\Models\UfFallo;
 use App\Support\FuentesUf;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 /**
  * Actualiza el valor de la UF cuando la fuente configurada es automática (Bloque V). El programador lo ejecuta cada
  * hora; solo consulta si el valor guardado no es el de hoy. Desde el 09/12 prueba varias fuentes en orden
  * (App\Support\FuentesUf: CMF y mindicador.cl): mindicador.cl no responde desde el servidor de producción.
  * Si ninguna responde, el valor anterior se mantiene (la UF es solo referencia visual) y colliers:diagnostico avisa
- * cuando pasa de 2 días.
+ * cuando pasa de 2 días. Desde el 15/12 cada fallo queda en el log y en la tabla `uf_fallos`, y el panel avisa si la UF
+ * tiene más de 1 día de atraso (App\Support\AvisoUf).
  */
 class ActualizarUf extends Command
 {
@@ -43,6 +47,7 @@ class ActualizarUf extends Command
             ['valor' => $valor, 'fecha' => $dia, 'fuente' => $fuente] = $fuentes->obtener();
         } catch (RuntimeException $e) {
             $this->error($e->getMessage());
+            $this->registrarFallo($e->getMessage(), $fuentes->errores, $forzar);
 
             return self::FAILURE;
         }
@@ -55,5 +60,24 @@ class ActualizarUf extends Command
         $this->info("UF del {$dia}: $" . number_format($valor, 2, ',', '.') . " (fuente: {$fuente})");
 
         return self::SUCCESS;
+    }
+
+    /** El programador descarta el código de salida de la tarea: sin esto el fallo no deja rastro. */
+    private function registrarFallo(string $motivo, array $porFuente, bool $forzado): void
+    {
+        $valor = Configuracion::valor('uf_valor');
+        $fecha = Configuracion::valor('uf_fecha') ?: null;
+        Log::error('La UF no se pudo actualizar', [
+            'fuentes' => $porFuente, 'forzado' => $forzado, 'valor_vigente' => $valor, 'fecha_vigente' => $fecha,
+        ]);
+
+        try {
+            UfFallo::create([
+                'ocurrido_en' => now('UTC'), 'forzado' => $forzado, 'motivo' => $motivo, 'fuentes' => $porFuente,
+                'valor_vigente' => $valor, 'fecha_vigente' => $fecha,
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }
