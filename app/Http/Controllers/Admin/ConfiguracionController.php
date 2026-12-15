@@ -12,6 +12,8 @@ use App\Postores\Habilitacion;
 use App\Subastas\ConexionPuja;
 use App\Models\NotificacionLog;
 use App\Support\CorreoSaliente;
+use App\Support\Formato;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Mail\MailManager;
@@ -117,12 +119,19 @@ class ConfiguracionController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validado, $deLaSeccion, $avisos) {
+        // UF cargada a mano (15/12): la fecha acompaña al valor. Si el valor no cambió (se guardó otro campo), se conserva.
+        $ufNueva = array_key_exists('uf_valor', $validado) && array_key_exists('uf_valor', $deLaSeccion)
+            && (float) $validado['uf_valor'] !== (float) Configuracion::valor('uf_valor');
+
+        DB::transaction(function () use ($validado, $deLaSeccion, $avisos, $ufNueva) {
             foreach ($validado as $clave => $valor) {
                 // Solo las claves de esta pantalla: un formulario no puede tocar valores de otra sección.
                 if (array_key_exists($clave, $deLaSeccion)) {
                     Configuracion::guardar($clave, $valor);
                 }
+            }
+            if ($ufNueva) {
+                Configuracion::guardar('uf_fecha', (float) $validado['uf_valor'] > 0 ? CarbonImmutable::now(Formato::ZONA)->toDateString() : '');
             }
             foreach ($avisos as $plantilla => $activo) {
                 Avisos::guardar($plantilla, $activo);

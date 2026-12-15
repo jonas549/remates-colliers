@@ -133,16 +133,33 @@
             <div class="admin-gestion__bloque">
                 <div class="admin-seccion__cabeza"><h2 class="admin-seccion__titulo">Horarios de visita</h2></div>
                 @forelse ($lote->visitas as $visita)
-                    <div class="admin-fila">
+                    @php($horario = $visita->inicia_en->setTimezone(Formato::ZONA)->format('H:i') . ' – ' . $visita->termina_en->setTimezone(Formato::ZONA)->format('H:i'))
+                    <div class="admin-fila" x-data="{ borrar: false }" @keydown.escape.window="borrar = false">
                         <div>
                             <div class="admin-fila__principal">{{ Formato::fechaLarga($visita->inicia_en) }}</div>
-                            <div class="admin-fila__secundario">{{ $visita->inicia_en->setTimezone(Formato::ZONA)->format('H:i') }} – {{ $visita->termina_en->setTimezone(Formato::ZONA)->format('H:i') }}{{ $visita->notas ? ' · ' . $visita->notas : '' }}</div>
+                            <div class="admin-fila__secundario">{{ $horario }}{{ $visita->notas ? ' · ' . $visita->notas : '' }}</div>
                         </div>
-                        <form method="POST" action="{{ route('admin.lotes.visitas.destroy', [$remate, $lote, $visita->id]) }}" class="formulario-en-linea">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="admin-accion admin-accion--peligro">Eliminar</button>
-                        </form>
+                        <button type="button" class="admin-accion admin-accion--peligro" @click="borrar = true">Eliminar</button>
+                        {{-- Confirmación como la de «Borrar remate» (15/12, observación de TI: se borraba de inmediato). --}}
+                        <template x-if="borrar">
+                            <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-borrar-visita-{{ $visita->id }}">
+                                <form method="POST" action="{{ route('admin.lotes.visitas.destroy', [$remate, $lote, $visita->id]) }}" class="admin-modal__caja" x-init="$nextTick(() => $el.querySelector('.admin-modal__cancelar').focus())">
+                                    @csrf
+                                    @method('DELETE')
+                                    <div class="admin-modal__cabeza">
+                                        <div class="admin-modal__kicker">ACCIÓN IRREVERSIBLE</div>
+                                        <h2 class="admin-modal__titulo" id="titulo-borrar-visita-{{ $visita->id }}">Borrar el horario de visita</h2>
+                                    </div>
+                                    <div class="admin-modal__cuerpo">
+                                        <p class="admin-modal__texto">Vas a borrar la visita del <strong>{{ Formato::fechaLarga($visita->inicia_en) }}, {{ $horario }}</strong> en {{ $lote->direccion ?: $lote->titulo }}. Deja de aparecer en el sitio y no se puede deshacer.</p>
+                                        <div class="admin-modal__botones">
+                                            <button type="submit" class="admin-modal__confirmar">Borrar horario</button>
+                                            <button type="button" class="admin-modal__cancelar" @click="borrar = false">Volver</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </template>
                     </div>
                 @empty
                     <div class="admin-vacio">Sin horarios de visita. El sitio muestra «Coordinar visita» igual.</div>

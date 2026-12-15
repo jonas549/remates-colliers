@@ -1,6 +1,6 @@
 # BACKLOG — Remates Colliers · Fase 3
 
-> **Registro vivo del avance.** Última actualización: **2026-12-10** («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
+> **Registro vivo del avance.** Última actualización: **2026-12-15** (observaciones de TI de Colliers: UF, video de YouTube y horarios de visita, en rama con PR y **sin desplegar**; ver V, L e I). Antes: 2026-12-10 («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
 > Se actualiza en el mismo commit que termina cada tarea (contrato de trabajo, `CLAUDE.md` §4).
 > Si este archivo y `CLAUDE.md` §8/§10 no coinciden, **manda este archivo**.
 
@@ -21,18 +21,18 @@ nota *(verifica Jonas en el sandbox)*.
 | J | Motor de subastas en tiempo real ⚠️ | En progreso | 34/38 |
 | D | Autenticación y registro de postores | En progreso | 14/17 |
 | K | Sala de puja conectada al motor real | En progreso | 20/21 |
-| I | Remates y lotes + panel del martillero | **Completo** | 21/21 |
-| V | Configuración autoadministrable y SMTP | En progreso | 12/14 |
+| I | Remates y lotes + panel del martillero | **Completo** | 22/22 |
+| V | Configuración autoadministrable y SMTP | En progreso | 13/15 |
 | G | Postores | **Completo** | 8/8 |
 | H | Garantías | En progreso | 10/12 |
 | M | Notificaciones | En progreso | 7/8 |
 | N | Sitio público | En progreso | 26/27 |
-| L | Streaming | **Completo** | 4/4 |
+| L | Streaming | **Completo** | 5/5 |
 | E/F | Componentes y estructura del panel | En progreso | 3/5 |
 | O | Reportes | En progreso | 8/9 |
 | P | Seguridad | En progreso | 8/13 |
 | Q | QA y carga | Pendiente | 0/6 |
-| R | Despliegue a producción ⚠️ | En progreso (**OPcache bloqueante** para el remate en vivo) | 3/15 |
+| R | Despliegue a producción ⚠️ | En progreso (**OPcache bloqueante** para el remate en vivo) | 3/16 |
 | S | Documentación | Pendiente | 0/4 |
 
 ## Orden de ejecución acordado
@@ -310,6 +310,7 @@ con los componentes del panel. Migración aditiva: `lotes.nota_cierre`, `remates
 - [x] **Folio de la subasta de prueba demasiado largo** *(sandbox, 21/09: 500 con `1406 Data too long for column 'folio'`)*: `PRUEBA-` + sufijo sumaba 22 caracteres en un `VARCHAR(20)`; ahora `PR-` + sufijo (18). También rompía `colliers:remate-demo`, que usa el mismo servicio. SQLite no valida largos, por eso las pruebas pasaban: nuevo **`composer test:mysql`**, la suite completa contra MySQL estricto, que reproducía el error antes de la corrección (3 fallas) y queda en 163/163
 - [x] **«Borrar remate»** *(pedido del cliente, 10/12)*: botón en la ficha, solo para administración (permiso `remates.borrar`) y nunca con el remate en vivo (algún lote abierto o liquidando, o ya abrió y no terminó). El modal dice cuántas pujas, garantías y documentos se borran y pide escribir el folio exacto; el servidor también lo valida. `AppRematesBorrarRemate` borra en una transacción remate, lotes, fotos y visitas, documentos, garantías, pujas, intentos, adjudicaciones, suscripciones del remate y correos registrados sobre él, más los archivos de fotos y documentos que nadie más usa y el JSON público. Antes guarda un respaldo JSON de todas las filas en `storage/app/private/respaldos/remate-{folio}-{fecha}.json` (PHP puro) y lo anota en `access_logs` (evento `remate_borrado`: quién, cuándo, folio, título, respaldo y conteos). Nunca borra usuarios ni postores; si es de prueba borra además sus postores @demo.colliers.test, igual que «Borrar subasta de prueba» (que no cambia) *(`BorrarRemateTest` 8 pruebas, en SQLite y en MariaDB con claves foráneas reales; el modal no se probó en navegador)*
 - [x] **«Cerrar sesión» legible con el mouse encima** *(QA del 20/09, punto 6)*: `.boton-enlace:hover` lo dejaba del color del fondo marino de la barra *(`panel-remates.mjs` compara el color del texto con el del fondo)*
+- [x] **Borrar un horario de visita pide confirmación** *(15/12, observación de TI: se borraba de inmediato)*: modal como el de «Borrar remate», con fecha, hora y propiedad *(`ObservacionesTiTest`; recorrido en navegador, también a 375 px)*
 
 ## V — Configuración autoadministrable y SMTP · En progreso
 
@@ -333,6 +334,7 @@ Seguridad · Sitio · Sistema (solo lectura).
 - [x] **El estado sale del transporte, no de suponer** *(corregido el 17/09: la bitácora anotaba «enviada» con solo saber que el canal no falló, y con el modo «log» el correo no salía a ninguna parte)*: `aceptada` (el servidor lo recibió, con su respuesta), `registrada` («NO SALIÓ»: quedó en el archivo de registro), `fallida` (con el error), `pendiente` (en la cola) y `sin_verificar` para las filas anteriores a la corrección, que la migración marca así porque no hay forma de saber cuáles salieron
 - [x] **Plantillas de correo editables** (16): asunto, cuerpo con variables, texto del botón, vista previa con datos de ejemplo y «Restaurar la original». Migración aditiva `plantillas_correo`; sin fila se usa el texto del código
 - [x] **Notificaciones**: qué se envía, a quién y cuándo, con interruptor por correo (los de la cuenta del postor no se pueden apagar), correo de avisos, horas del recordatorio y los últimos 20 envíos de la bitácora
+- [x] **La UF ya no falla en silencio** *(15/12, observación de TI)*: cada intento fallido de `colliers:actualizar-uf` queda en el log y en la tabla nueva `uf_fallos` (motivo por fuente, sin la key de la CMF: los errores de cURL la traían en la URL). El panel avisa en Dashboard, Subastas y Configuración → Sitio si la UF tiene más de 1 día de atraso, con el último fallo. Cargar la UF a mano le pone la fecha de hoy (solo si cambia el valor) *(`ObservacionesTiTest`; recorrido en navegador)*
 - [ ] Revisión del diseño de las pantallas nuevas por Ángel *(Jonas se las pasa)*
 - [ ] SMTP real probado en el sandbox (las dos pruebas y un correo que llegue)
 
@@ -442,6 +444,7 @@ que se actualiza solo con una puja real, inscripción desde el detalle a 375 px,
 
 - [x] Iframe de YouTube embebido por remate (`youtube-nocookie.com`, en la sala y en la ficha; construido en K, verificado el 23/10) *(`SalaTest`; `qa-visibles.mjs` y `seguridad.mjs` con el video cargando bajo la CSP)*
 - [x] Identificador del video cargado desde el panel (campo del formulario de la subasta, validado; al guardarlo se publica en el estado y llega a la sala abierta) *(`RematesAdminTest`, id no válido rechazado; `SalaTest`, publicación al cambiarlo)*
+- [x] **El video se carga pegando el enlace** *(15/12, observación de TI)*: acepta watch, youtu.be, live, embed y shorts, y guarda solo el ID; el enlace del canal se rechaza con explicación. El pie usa el canal de Configuración → Sitio, con @collierscl de respaldo (`Sitio::canalYoutube()`) *(`ObservacionesTiTest`; recorrido en navegador)*
 - [x] Aviso de retraso del video (10–30 s) visible en pantalla: «Precio y cronómetro oficiales: el video tiene 10–30 s de retraso» *(`SalaTest`)*
 - [x] **Estado sin transmisión** *(QA de Jonas 21/10, 3.1: sin video, la sala era un recuadro negro)*: sin video cargado, el reproductor dice «La transmisión aún no comienza», que se puede pujar igual con el precio y el cronómetro oficiales del panel, que el video aparecerá ahí sin recargar, y enlaza al canal de Colliers (el de Configuración o, si está vacío, el del pie). Un video cargado que todavía no empieza o ya no está disponible lo informa el propio reproductor de YouTube. **El video viaja en el estado público** (`video` en el JSON, solo un id válido; +20 bytes): cargarlo, cambiarlo o quitarlo en el panel llega a la sala abierta en ~1 s, sin recargar; el iframe se crea una vez por video (no se recarga con cada sondeo) y al quitarlo vuelve el aviso *(Jonas, 21/10)* *(`SalaTest`; `qa-visibles.mjs` a 1440 y 375 px: sin desborde y el enlace de 44 px dentro del reproductor; video puesto, cambiado y quitado con la sala abierta, una sola carga del reproductor, sin recargar la página, sin bloqueos de la CSP, JSON de 916 bytes)*
 
@@ -524,6 +527,7 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
 - [x] **UF con fuentes de respaldo** *(09/12)*: CMF (`CMF_API_KEY`) y mindicador.cl en el orden de `COLLIERS_UF_FUENTES`,
       timeout corto y un reintento; `colliers:diagnostico` avisa si la UF tiene más de 2 días. Verificado con pruebas
       (respuesta de la CMF simulada con su formato documentado)
+- [ ] Desplegar las observaciones de TI del 15/12: incluye la migración `uf_fallos` (`php artisan migrate --force`) *(Jonas)*
 - [ ] `CMF_API_KEY` en el `.env` de producción y `colliers:actualizar-uf --forzar` con «fuente: cmf» (Jonas; la key es
       gratuita en api.cmfchile.cl)
 - [ ] Dominio definitivo (subdominio de Colliers) y HTTPS

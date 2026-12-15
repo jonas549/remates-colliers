@@ -198,7 +198,7 @@ class LimpiarPrueba
 
     private function explicacion(string $tabla): string
     {
-        $actividad = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'access_logs', 'notificaciones_log', 'codigos_ingreso', 'dispositivos_confiables', 'puja_intentos', 'suscripciones', 'password_reset_tokens'];
+        $actividad = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'access_logs', 'notificaciones_log', 'codigos_ingreso', 'dispositivos_confiables', 'puja_intentos', 'suscripciones', 'password_reset_tokens', 'uf_fallos'];
 
         return in_array($tabla, $actividad, true) ? '  (actividad: cambia con el uso normal del sitio)' : '  ← REVISAR';
     }

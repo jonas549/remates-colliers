@@ -68,6 +68,12 @@ class Sitio
         return config("colliers.sitio_produccion.redes.{$red}");
     }
 
+    /** Canal de YouTube: el de Configuración → Sitio o, si está vacío, el del sitio corporativo (@collierscl). */
+    public static function canalYoutube(): ?string
+    {
+        return self::valor('enlace_canal_youtube') ?: self::red('youtube');
+    }
+
     /**
      * Enlace legal: manda el de Configuración → Sitio cuando tiene valor; si está vacío, la página del sitio corporativo.
      * Las bases generales no tienen página allí: sin valor en el panel, no hay enlace.

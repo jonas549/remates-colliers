@@ -16,7 +16,7 @@
             <x-publico.enlace-externo :href="\App\Support\Sitio::red('instagram')" aria-label="Instagram">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"></circle></svg>
             </x-publico.enlace-externo>
-            <x-publico.enlace-externo :href="\App\Support\Sitio::red('youtube')" aria-label="YouTube">
+            <x-publico.enlace-externo :href="\App\Support\Sitio::canalYoutube()" aria-label="YouTube">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.75-1.77C18.25 5 12 5 12 5s-6.25 0-7.85.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.75 1.77C5.75 19 12 19 12 19s6.25 0 7.85-.43a2.5 2.5 0 0 0 1.75-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"></path></svg>
             </x-publico.enlace-externo>
         </div>

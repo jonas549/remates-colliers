@@ -91,12 +91,12 @@ class Configuracion extends Model
         'vale_vista_direccion' => ['valor' => '', 'tipo' => 'texto', 'grupo' => 'banco', 'etiqueta' => 'Dirección de entrega del vale a la vista', 'descripcion' => ''],
         // UF
         'uf_fuente' => ['valor' => 'mindicador', 'tipo' => 'opcion', 'grupo' => 'uf', 'etiqueta' => 'Fuente del valor', 'opciones' => ['mindicador' => 'Automática (CMF o mindicador.cl, cada hora)', 'manual' => 'Manual (el valor de abajo)'], 'descripcion' => 'La UF se muestra solo como referencia: las pujas y garantías son en pesos.'],
-        'uf_valor' => ['valor' => '', 'tipo' => 'decimal', 'grupo' => 'uf', 'etiqueta' => 'Valor de la UF (CLP)', 'min' => 0, 'descripcion' => 'Con fuente automática lo actualiza el sistema. Vacío: el sitio no muestra referencias en UF.'],
+        'uf_valor' => ['valor' => '', 'tipo' => 'decimal', 'grupo' => 'uf', 'etiqueta' => 'Valor de la UF (CLP)', 'min' => 0, 'descripcion' => 'Con fuente automática lo actualiza el sistema. Si lo cambias a mano, queda con la fecha de hoy. Vacío: el sitio no muestra referencias en UF.'],
         'uf_fecha' => ['valor' => '', 'tipo' => 'texto', 'grupo' => 'uf', 'etiqueta' => 'Fecha del valor', 'solo_lectura' => true, 'descripcion' => ''],
         // Contacto y legales
         'contacto_correo' => ['valor' => 'remates@colliers.cl', 'tipo' => 'correo', 'grupo' => 'contacto', 'etiqueta' => 'Correo de contacto y de comprobantes', 'descripcion' => 'Aparece en el sitio, en la sala y en los correos. Recibe los comprobantes de garantía.'],
         'contacto_telefono' => ['valor' => '+56 2 2760 3535', 'tipo' => 'texto', 'grupo' => 'contacto', 'etiqueta' => 'Teléfono de contacto', 'descripcion' => ''],
-        'enlace_canal_youtube' => ['valor' => '', 'tipo' => 'url', 'grupo' => 'contacto', 'etiqueta' => 'Canal de YouTube de Colliers', 'descripcion' => 'Enlace «Ver el canal de Colliers» del detalle de remate.'],
+        'enlace_canal_youtube' => ['valor' => '', 'tipo' => 'url', 'grupo' => 'contacto', 'etiqueta' => 'Canal de YouTube de Colliers', 'descripcion' => 'Enlace del pie de página, de la sala y del detalle de remate. Vacío: el pie y la sala usan youtube.com/@collierscl.'],
         'enlace_bases_generales' => ['valor' => '', 'tipo' => 'url', 'grupo' => 'contacto', 'etiqueta' => 'Bases generales de los remates (enlace)', 'descripcion' => ''],
         'enlace_terminos' => ['valor' => '', 'tipo' => 'url', 'grupo' => 'contacto', 'etiqueta' => 'Términos y condiciones (enlace)', 'descripcion' => 'Se enlaza en el registro de postores.'],
         'enlace_privacidad' => ['valor' => '', 'tipo' => 'url', 'grupo' => 'contacto', 'etiqueta' => 'Política de privacidad (enlace)', 'descripcion' => ''],

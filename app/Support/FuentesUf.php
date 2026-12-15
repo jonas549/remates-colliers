@@ -53,7 +53,7 @@ class FuentesUf
 
                 return ['valor' => $valor, 'fecha' => $fecha, 'fuente' => $fuente];
             } catch (Throwable $e) {
-                $this->errores[$fuente] = mb_substr($e->getMessage(), 0, 300);
+                $this->errores[$fuente] = mb_substr($this->sinClave($e->getMessage()), 0, 300);
             }
         }
 
@@ -85,6 +85,12 @@ class FuentesUf
         }
 
         return [(float) $valor, CarbonImmutable::parse($fecha)->setTimezone('America/Santiago')->toDateString()];
+    }
+
+    /** Los errores de conexión traen la URL completa, con la key de la CMF: el mensaje va al panel, al log y a la base. */
+    private function sinClave(string $mensaje): string
+    {
+        return preg_replace('/(apikey=)[^&\s"\']+/i', '$1***', $mensaje) ?? '';
     }
 
     private function http(): \Illuminate\Http\Client\PendingRequest

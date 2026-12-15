@@ -6,6 +6,7 @@ use App\Models\Configuracion;
 use App\Models\Lote;
 use App\Models\User;
 use App\Support\RegionesChile;
+use App\Support\YouTube;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,12 @@ class FormularioRemate
             'titulo' => ['nullable', 'string', 'max:200'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
             'martillero_id' => ['nullable', Rule::exists('users', 'id')->where('rol', User::ROL_MARTILLERO)],
-            'youtube_video_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{6,20}$/'],
+            'youtube_video_id' => ['bail', 'nullable', 'string', function (string $campo, mixed $valor, \Closure $falla) {
+                // normalizar() ya dejó solo el ID; si no pudo, aquí llega el texto original.
+                if (! preg_match('/^[A-Za-z0-9_-]{6,20}$/', $valor)) {
+                    $falla('No reconocemos el video de YouTube. Pega el enlace de la transmisión (youtube.com/watch?v=…, youtu.be/…, youtube.com/live/…) o solo su ID. El enlace del canal no sirve.');
+                }
+            }],
             'inicio_en' => ['nullable', 'date'],
             'cierre_garantias_en' => ['nullable', 'date'],
             'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:600'],
@@ -63,7 +69,7 @@ class FormularioRemate
     public static function atributos(): array
     {
         return [
-            'titulo' => 'título', 'descripcion' => 'descripción', 'martillero_id' => 'martillero', 'youtube_video_id' => 'ID del video de YouTube',
+            'titulo' => 'título', 'descripcion' => 'descripción', 'martillero_id' => 'martillero', 'youtube_video_id' => 'video de YouTube',
             'inicio_en' => 'inicio del remate', 'cierre_garantias_en' => 'cierre de garantías', 'duracion_minutos' => 'duración',
             'pausa_minutos' => 'pausa entre lotes', 'incremento_minimo' => 'incremento mínimo', 'porcentaje_garantia' => 'porcentaje de garantía',
             'tipo_propiedad' => 'tipo de propiedad', 'ocupacion' => 'ocupación', 'superficie_util' => 'superficie útil',
@@ -87,6 +93,10 @@ class FormularioRemate
                 // «1.234,5» (formato chileno) o «1234.5»: con coma, los puntos son de miles.
                 $limpio[$campo] = str_contains($texto, ',') ? str_replace(['.', ','], ['', '.'], $texto) : $texto;
             }
+        }
+        // Enlace completo del video → solo el ID, que es lo que se guarda y viaja a la sala (15/12).
+        if (is_string($request->input('youtube_video_id')) && ($id = YouTube::id($request->input('youtube_video_id'))) !== null) {
+            $limpio['youtube_video_id'] = $id;
         }
         $request->merge($limpio + ['bodega' => $request->boolean('bodega')]);
     }
