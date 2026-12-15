@@ -1,6 +1,6 @@
 # BACKLOG — Remates Colliers · Fase 3
 
-> **Registro vivo del avance.** Última actualización: **2026-12-15** (observaciones de TI de Colliers: UF, video de YouTube y horarios de visita, en rama con PR y **sin desplegar**; ver V, L e I). Antes: 2026-12-10 («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
+> **Registro vivo del avance.** Última actualización: **2026-12-15** (el SII como fuente de la UF sin clave, en rama con PR y **sin desplegar**, ver R; observaciones de TI de Colliers: UF, video de YouTube y horarios de visita, ya en `main`, ver V, L e I). Antes: 2026-12-10 («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
 > Se actualiza en el mismo commit que termina cada tarea (contrato de trabajo, `CLAUDE.md` §4).
 > Si este archivo y `CLAUDE.md` §8/§10 no coinciden, **manda este archivo**.
 
@@ -527,8 +527,13 @@ terminado; con un lote por remate, cada fila es el remate del diseño *(supuesto
 - [x] **UF con fuentes de respaldo** *(09/12)*: CMF (`CMF_API_KEY`) y mindicador.cl en el orden de `COLLIERS_UF_FUENTES`,
       timeout corto y un reintento; `colliers:diagnostico` avisa si la UF tiene más de 2 días. Verificado con pruebas
       (respuesta de la CMF simulada con su formato documentado)
+- [x] **El SII como fuente de la UF, sin clave** *(15/12)*: orden CMF (si hay `CMF_API_KEY`) → SII → mindicador.cl. Lee el día de
+      hoy (Santiago) en la página anual del SII; si ese día no está publicado es un fallo, no se usa otro. Verificado con
+      `UfSiiTest` (respuestas simuladas), una consulta real desde local y los 365 días de 2026 contra la tabla anual del SII
+- [ ] Desplegar el SII y comprobar en producción `colliers:actualizar-uf --forzar` con «fuente: sii»: falta saber si el SII
+      responde desde ese servidor. Si el `.env` define `COLLIERS_UF_FUENTES`, agregar `sii` o quitar la línea *(Jonas)*
 - [ ] Desplegar las observaciones de TI del 15/12: incluye la migración `uf_fallos` (`php artisan migrate --force`) *(Jonas)*
-- [ ] `CMF_API_KEY` en el `.env` de producción y `colliers:actualizar-uf --forzar` con «fuente: cmf» (Jonas; la key es
+- [ ] *(Opcional desde el 15/12: el SII no pide clave)* `CMF_API_KEY` en el `.env` de producción y `colliers:actualizar-uf --forzar` con «fuente: cmf» (Jonas; la key es
       gratuita en api.cmfchile.cl)
 - [ ] Dominio definitivo (subdominio de Colliers) y HTTPS
 - [ ] `.env` de producción: `APP_DEBUG=false`, `APP_ENV=production` (así el sitio se indexa: fuera de producción lleva noindex)

@@ -430,6 +430,7 @@ class ConfiguracionTest extends TestCase
 
     public function test_uf_automatica_desde_mindicador_y_tolerante_a_fallas(): void
     {
+        config(['colliers.uf.fuentes' => ['mindicador']]);
         Http::fake(['mindicador.cl/*' => Http::response(['serie' => [['fecha' => '2026-09-17T03:00:00.000Z', 'valor' => 39521.47]]])]);
         $this->artisan('colliers:actualizar-uf')->assertSuccessful();
         $this->assertSame(39521.47, Sitio::uf());

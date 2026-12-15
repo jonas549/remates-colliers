@@ -155,7 +155,8 @@ class Diagnostico extends Command
         $fecha = (string) \App\Models\Configuracion::valor('uf_fecha');
         $fuentes = implode(', ', (array) config('colliers.uf.fuentes'));
         $this->revisar(true, 'Fuente: ' . ($automatica ? "automática ({$fuentes})" : 'manual'));
-        if ($automatica && in_array('cmf', (array) config('colliers.uf.fuentes'), true)) {
+        // Con el SII en la lista (15/12) la key de la CMF es opcional: ya no es un aviso.
+        if ($automatica && in_array('cmf', (array) config('colliers.uf.fuentes'), true) && ! in_array('sii', (array) config('colliers.uf.fuentes'), true)) {
             $this->revisar(filled(config('colliers.uf.cmf_api_key')), 'CMF_API_KEY definida (sin ella se salta la CMF)', critico: false);
         }
         if (! $automatica) {
@@ -171,7 +172,7 @@ class Diagnostico extends Command
         $maximo = (int) config('colliers.uf.dias_aviso', 2);
         $this->revisar($dias <= $maximo, $dias <= $maximo
             ? "UF del {$fecha} (hace {$dias} día(s))"
-            : "UF desactualizada: es del {$fecha}, hace {$dias} días (más de {$maximo}). Revisa CMF_API_KEY y corre colliers:actualizar-uf --forzar", critico: false);
+            : "UF desactualizada: es del {$fecha}, hace {$dias} días (más de {$maximo}). Corre colliers:actualizar-uf --forzar: dice por qué falla cada fuente", critico: false);
     }
 
     private function seccion(string $titulo): void
