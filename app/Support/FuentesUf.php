@@ -12,7 +12,8 @@ use Throwable;
  *
  * - `cmf`: API de la Comisión para el Mercado Financiero (api.cmfchile.cl). Necesita CMF_API_KEY (gratuita). Devuelve
  *   `{"UFs":[{"Valor":"39.643,59","Fecha":"2026-12-09"}]}`, con el valor en formato chileno.
- * - `mindicador`: mindicador.cl, sin key. No responde desde el servidor de producción (curl 28), por eso va segunda.
+ * - `sii`: página anual del Servicio de Impuestos Internos, sin key (15/12). Es HTML: se lee el día de hoy en la tabla del mes.
+ * - `mindicador`: mindicador.cl, sin key. No responde desde el servidor de producción (curl 28), por eso va última.
  *
  * Cada fuente tiene timeout corto y un reintento; si falla se pasa a la siguiente. La UF es solo referencia visual.
  */
@@ -20,9 +21,14 @@ class FuentesUf
 {
     public const URL_CMF = 'https://api.cmfchile.cl/api-sbifv3/recursos_api/uf';
 
+    /** Una página por año; trae la UF publicada hasta el día 9 del mes siguiente. */
+    public const URL_SII = 'https://www.sii.cl/valores_y_fechas/uf/uf%d.htm';
+
     public const URL_MINDICADOR = 'https://mindicador.cl/api/uf';
 
-    public const DISPONIBLES = ['cmf', 'mindicador'];
+    public const DISPONIBLES = ['cmf', 'sii', 'mindicador'];
+
+    private const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
     /** @var array<string, string> Por qué falló cada fuente consultada. */
     public array $errores = [];
@@ -46,7 +52,11 @@ class FuentesUf
                 continue;
             }
             try {
-                [$valor, $fecha] = $fuente === 'cmf' ? $this->cmf() : $this->mindicador();
+                [$valor, $fecha] = match ($fuente) {
+                    'cmf' => $this->cmf(),
+                    'sii' => $this->sii(),
+                    'mindicador' => $this->mindicador(),
+                };
                 if ($valor < 1000 || $valor > 1_000_000) {
                     throw new RuntimeException("valor fuera de rango ({$valor})");
                 }
@@ -68,10 +78,31 @@ class FuentesUf
         if (! is_array($fila) || ! isset($fila['Valor'], $fila['Fecha'])) {
             throw new RuntimeException('respuesta inesperada de la CMF' . (isset($datos['Mensaje']) ? ': ' . $datos['Mensaje'] : ''));
         }
-        // Formato chileno: «39.643,59» → 39643.59
-        $valor = (float) str_replace(['.', ','], ['', '.'], (string) $fila['Valor']);
 
-        return [$valor, CarbonImmutable::parse((string) $fila['Fecha'], 'America/Santiago')->toDateString()];
+        return [$this->desdeFormatoChileno((string) $fila['Valor']), CarbonImmutable::parse((string) $fila['Fecha'], 'America/Santiago')->toDateString()];
+    }
+
+    /**
+     * Cada mes es un `<div id='mes_diciembre'>` con pares `<th><strong>15</strong></th><td>41.550,02</td>`. Solo vale el
+     * día de hoy: si no está publicado es un fallo, nunca se toma el valor de otro día.
+     *
+     * @return array{0: float, 1: string}
+     */
+    private function sii(): array
+    {
+        $hoy = CarbonImmutable::now('America/Santiago');
+        $html = $this->http()->accept('text/html')->get(sprintf(self::URL_SII, $hoy->year))->throw()->body();
+
+        $mes = self::MESES[$hoy->month - 1];
+        if (! preg_match('/id=["\']mes_' . $mes . '["\'].*?<\/table>/is', $html, $tabla)) {
+            throw new RuntimeException("la página del SII no trae la tabla de {$mes} de {$hoy->year}");
+        }
+        $celda = '/<th[^>]*>\s*(?:<strong>)?\s*' . $hoy->day . '\s*(?:<\/strong>)?\s*<\/th>\s*<td[^>]*>\s*(\d{1,3}(?:\.\d{3})*,\d{2})\s*<\/td>/i';
+        if (! preg_match($celda, $tabla[0], $dia)) {
+            throw new RuntimeException("el SII no publica la UF del {$hoy->toDateString()}");
+        }
+
+        return [$this->desdeFormatoChileno($dia[1]), $hoy->toDateString()];
     }
 
     /** @return array{0: float, 1: string} */
@@ -85,6 +116,12 @@ class FuentesUf
         }
 
         return [(float) $valor, CarbonImmutable::parse($fecha)->setTimezone('America/Santiago')->toDateString()];
+    }
+
+    /** «39.643,59» → 39643.59 */
+    private function desdeFormatoChileno(string $valor): float
+    {
+        return (float) str_replace(['.', ','], ['', '.'], $valor);
     }
 
     /** Los errores de conexión traen la URL completa, con la key de la CMF: el mensaje va al panel, al log y a la base. */

@@ -27,7 +27,7 @@ Schedule::call(fn () => Artisan::call('colliers:liquidar'))
     ->everyMinute()
     ->withoutOverlapping(5);
 
-// UF de referencia (Bloque V): cada hora; solo consulta (CMF y luego mindicador.cl) si la fuente es automática y
+// UF de referencia (Bloque V): cada hora; solo consulta (CMF, SII y mindicador.cl) si la fuente es automática y
 // el valor no es de hoy. El comando registra sus fallos en el log y en `uf_fallos`: aquí se descarta su código de salida.
 Schedule::call(fn () => Artisan::call('colliers:actualizar-uf'))
     ->name('actualizar-uf')
