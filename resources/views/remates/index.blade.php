@@ -91,7 +91,7 @@
                     @endif
                     <div class="listado__hero-datos">
                         <div class="listado__hero-dato">
-                            <div class="listado__hero-dato-etiqueta">{{ __('listado.hero.precio_base') }}</div>
+                            <div class="listado__hero-dato-etiqueta">{{ $hero['baseLotes'] ?? __('listado.hero.precio_base') }}</div>
                             <div class="listado__hero-dato-valor">{{ $clp($hero['precio']) }}</div>
                         </div>
                         <div class="listado__hero-dato">
@@ -276,7 +276,7 @@
                                                     {{-- Guardar remate (favoritos): fuera de alcance por decisión del 15/09. --}}
                                                 </div>
                                                 <div class="tarjeta__precio">
-                                                    <div class="tarjeta__precio-etiqueta">{{ __('listado.resultados.precio_base') }}</div>
+                                                    <div class="tarjeta__precio-etiqueta" x-text="l.baseLotes || @js(__('listado.resultados.precio_base'))"></div>
                                                     <div class="tarjeta__precio-valor" x-text="l.precio"></div>
                                                 </div>
                                             </div>
@@ -382,7 +382,10 @@
                                         </td>
                                         <td x-text="l.tipoSup"></td>
                                         <td x-text="l.ocupacion"></td>
-                                        <td class="es-precio" x-text="l.precio"></td>
+                                        <td class="es-precio">
+                                            <span x-text="l.precio"></span>
+                                            <template x-if="l.lotes"><div class="listado__tabla-base-lotes" x-text="l.lotes.base"></div></template>
+                                        </td>
                                         <td x-text="l.garantia"></td>
                                         <td x-text="l.fecha"></td>
                                         <td>

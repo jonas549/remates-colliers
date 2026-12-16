@@ -219,6 +219,57 @@ class OrdenSubastasLotesTest extends TestCase
         }
     }
 
+    public function test_listado_destacado_login_y_recomendados_dicen_que_el_precio_base_es_la_suma(): void
+    {
+        $this->remate('tres', 3, minutos: 1440);
+        $this->remate('uno', 1, minutos: 2880);
+
+        foreach (['' => ['PRECIO BASE DE LOS 3 LOTES', 'Precio base de los 3 lotes', 'PRECIO BASE'], '/en' => ['STARTING PRICE OF ALL 3 LOTS', 'Starting price of all 3 lots', 'STARTING PRICE']] as $idioma => [$varios, $frase, $simple]) {
+            // Tarjeta y tabla: el dato llega al navegador; con un lote no hay etiqueta propia y la vista usa la del diseño.
+            $html = $this->get($idioma ?: '/')->assertOk()->assertViewHas('remates', function (array $remates) use ($varios, $frase) {
+                $porId = collect($remates)->keyBy('id');
+                $this->assertSame([60000000, $varios, $frase], [$porId['tres']['precio'], $porId['tres']['baseLotes'], $porId['tres']['lotes']['base']]);
+                $this->assertSame([10000000, null, null], [$porId['uno']['precio'], $porId['uno']['baseLotes'], $porId['uno']['lotes']]);
+
+                return true;
+            })->getContent();
+            $this->assertStringContainsString('x-text="l.lotes.base"', $html);
+            $this->assertStringContainsString("listado__hero-dato-etiqueta\">{$varios}</div>", $html, 'Destacado de la portada');
+
+            // Recomendados: en la ficha de uno se ofrece el otro.
+            $this->assertStringContainsString("tarjeta__precio-etiqueta\">{$varios}</div>", $this->get("{$idioma}/remates/uno")->assertOk()->getContent());
+            $this->assertStringContainsString("tarjeta__precio-etiqueta\">{$simple}</div>", $this->get("{$idioma}/remates/tres")->assertOk()->getContent());
+            $this->assertStringContainsString("acceso__foto-dato-etiqueta\">{$varios}</div>", $this->get("{$idioma}/ingresar")->assertOk()->getContent());
+        }
+    }
+
+    public function test_el_destacado_de_un_solo_lote_queda_como_el_diseno(): void
+    {
+        $this->remate('uno', 1);
+
+        $this->get('/')->assertOk()->assertSee('listado__hero-dato-etiqueta">PRECIO BASE</div>', false)->assertDontSee('PRECIO BASE DE LOS');
+        $this->get('/ingresar')->assertOk()->assertSee('acceso__foto-dato-etiqueta">PRECIO BASE</div>', false);
+    }
+
+    public function test_la_descripcion_al_compartir_dice_que_el_precio_base_es_la_suma(): void
+    {
+        $estados = ['proximo' => [Remate::ESTADO_PUBLICADO, 1440], 'vivo' => [Remate::ESTADO_PUBLICADO, -10], 'cerrado' => [Remate::ESTADO_FINALIZADO, -600]];
+        foreach ($estados as $nombre => [$estado, $minutos]) {
+            $this->remate("{$nombre}3", 3, $estado, $minutos);
+            $this->remate("{$nombre}1", 1, $estado, $minutos);
+            $inicio = $nombre === 'cerrado' ? [', precio', ', starting'] : ['. Precio', '. Starting'];
+            foreach ([
+                "/remates/{$nombre}3" => "{$inicio[0]} base de los 3 lotes $60.000.000.", "/remates/{$nombre}1" => "{$inicio[0]} base $10.000.000.",
+                "/en/remates/{$nombre}3" => "{$inicio[1]} price of all 3 lots $60,000,000.", "/en/remates/{$nombre}1" => "{$inicio[1]} price $10,000,000.",
+            ] as $ruta => $texto) {
+                $html = $this->get($ruta)->assertOk()->getContent();
+                foreach (['name="description"', 'property="og:description"'] as $meta) {
+                    $this->assertStringContainsString($texto, Str::between($html, "<meta {$meta} content=\"", '">'), "{$ruta} {$meta}");
+                }
+            }
+        }
+    }
+
     public function test_la_tarjeta_del_listado_nombra_las_direcciones_de_los_lotes(): void
     {
         $this->remate('uno', 1);

@@ -39,7 +39,7 @@
                         <div class="acceso__foto-titulo">{{ $proximo['direccion'] }}</div>
                         <div class="acceso__foto-datos">
                             <div class="acceso__foto-dato">
-                                <div class="acceso__foto-dato-etiqueta">{{ __('acceso.marco.precio_base') }}</div>
+                                <div class="acceso__foto-dato-etiqueta">{{ $proximo['baseLotes'] ?? __('acceso.marco.precio_base') }}</div>
                                 <div class="acceso__foto-dato-valor">{{ \App\Support\Formato::clp($proximo['precio']) }}</div>
                             </div>
                             @if ($proximo['sup'])

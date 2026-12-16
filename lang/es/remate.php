@@ -113,10 +113,11 @@ return [
     ],
 
     // Descripción para buscadores y vista previa al compartir (QA 21/10, 3.4).
+    // :precio es «precio base $X» o «precio base de los N lotes $X» (con :Precio, en mayúscula inicial).
     'seo' => [
-        'proximo' => 'Remate de :direccion (:lugar). Precio base :base. Comienza el :fecha. Colliers Chile.',
-        'en_vivo' => 'Remate en vivo de :direccion (:lugar). Precio base :base. Mira la transmisión y puja en línea con Colliers Chile.',
-        'cerrado' => 'Remate de :direccion (:lugar), precio base :base. Revisa el resultado y los próximos remates de Colliers Chile.',
+        'proximo' => 'Remate de :direccion (:lugar). :Precio. Comienza el :fecha. Colliers Chile.',
+        'en_vivo' => 'Remate en vivo de :direccion (:lugar). :Precio. Mira la transmisión y puja en línea con Colliers Chile.',
+        'cerrado' => 'Remate de :direccion (:lugar), :precio. Revisa el resultado y los próximos remates de Colliers Chile.',
     ],
 
     'transmision' => [
@@ -165,8 +166,6 @@ return [
         'puja_actual' => 'PUJA ACTUAL',
         'pujas_ultima' => ':total pujas · última hace :hace',
         'precio_base' => 'PRECIO BASE',
-        // Con varios lotes el recuadro muestra la suma: se dice, para que no se lea como el precio del lote que se ve.
-        'precio_base_lotes' => 'PRECIO BASE DE LOS :total LOTES',
         'incremento_minimo' => 'INCREMENTO MÍNIMO',
         'garantia' => 'GARANTÍA',
         'referencia_uf' => 'REFERENCIA UF',

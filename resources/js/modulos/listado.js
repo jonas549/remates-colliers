@@ -153,6 +153,7 @@ export default ({ remates, sesion, rutas, columnas = 3 }) => ({
             ocupacion: varios ? '—' : etiquetaDato('ocupaciones', l.ocupacion),
             ocupacionClase: l.ocupacion === 'Ocupada' ? 'tarjeta__chip--ocupada' : 'tarjeta__chip--desocupada',
             precio: clp(l.precio),
+            baseLotes: l.baseLotes || '',
             garantia: clp(l.garantia),
             limite: l.limite,
             fecha: l.fecha,

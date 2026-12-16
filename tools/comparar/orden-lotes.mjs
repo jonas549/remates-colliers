@@ -43,6 +43,9 @@ for (const [equipo, ancho, altoVentana] of [['escritorio', 1440, 900], ['celular
     await t3.scrollIntoViewIfNeeded();
     comprobar(`${equipo}: la tarjeta de 3 lotes nombra las 3 direcciones`, (await t3.locator('.tarjeta__lotes li').count()) === 3, (await t3.locator('.tarjeta__lotes').innerText()).replace(/\n/g, ' | '));
     comprobar(`${equipo}: la de 5 nombra 3 y dice «y 2 más»`, (await t5.locator('.tarjeta__lotes li').count()) === 4 && (await t5.innerText()).includes('y 2 más'));
+    comprobar(`${equipo}: la tarjeta dice que el precio base es el de los 3 lotes`, (await t3.locator('.tarjeta__precio-etiqueta').innerText()) === 'PRECIO BASE DE LOS 3 LOTES');
+    const deUno = p.locator('.tarjeta').filter({ hasNot: p.locator('.tarjeta__lotes') }).first();
+    comprobar(`${equipo}: con un solo lote sigue diciendo «PRECIO BASE»`, (await deUno.locator('.tarjeta__precio-etiqueta').innerText()) === 'PRECIO BASE');
     comprobar(`${equipo}: listado sin scroll horizontal`, (await desborde(p)) <= 0);
     await p.waitForTimeout(600);
     await captura('4-tarjeta-listado-publico', t3);
@@ -57,6 +60,7 @@ for (const [equipo, ancho, altoVentana] of [['escritorio', 1440, 900], ['celular
     if (!movil) {
         await p.getByRole('button', { name: 'Tabla' }).click();
         comprobar('escritorio: la vista de tabla también nombra los lotes', (await p.locator('.listado__tabla .tarjeta__lotes').count()) === 2);
+        comprobar('escritorio: la tabla dice que el precio base es el de los N lotes', (await p.locator('.listado__tabla-base-lotes').allInnerTexts()).sort().join() === 'Precio base de los 3 lotes,Precio base de los 5 lotes');
         await p.locator('.listado__tabla').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 160));
         await captura('4d-listado-publico-tabla');
         await p.getByRole('button', { name: 'Grilla' }).click();

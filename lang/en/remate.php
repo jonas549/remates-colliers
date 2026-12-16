@@ -114,10 +114,11 @@ return [
     ],
 
     // Description for search engines and link previews (QA 21/10, 3.4).
+    // :precio is "starting price $X" or "starting price of all N lots $X" (:Precio starts with a capital).
     'seo' => [
-        'proximo' => 'Auction of :direccion (:lugar). Starting price :base. Starts :fecha. Colliers Chile.',
-        'en_vivo' => 'Live auction of :direccion (:lugar). Starting price :base. Watch the broadcast and bid online with Colliers Chile.',
-        'cerrado' => 'Auction of :direccion (:lugar), starting price :base. See the result and upcoming Colliers Chile auctions.',
+        'proximo' => 'Auction of :direccion (:lugar). :Precio. Starts :fecha. Colliers Chile.',
+        'en_vivo' => 'Live auction of :direccion (:lugar). :Precio. Watch the broadcast and bid online with Colliers Chile.',
+        'cerrado' => 'Auction of :direccion (:lugar), :precio. See the result and upcoming Colliers Chile auctions.',
     ],
 
     'transmision' => [
@@ -166,8 +167,6 @@ return [
         'puja_actual' => 'CURRENT BID',
         'pujas_ultima' => ':total bids · last one :hace ago',
         'precio_base' => 'STARTING PRICE',
-        // With several lots the box shows the total: it says so, to avoid reading it as the price of the lot on screen.
-        'precio_base_lotes' => 'STARTING PRICE OF ALL :total LOTS',
         'incremento_minimo' => 'MIN. BID INCREMENT',
         'garantia' => 'BID DEPOSIT',
         'referencia_uf' => 'UF REFERENCE',

@@ -27,6 +27,9 @@ return [
     'tarjeta' => [
         'lotes' => ':n lotes',
         'lotes_mas' => 'y :n más',
+        // El precio base de un remate con varios lotes es la suma: se dice, para que no se lea como el de una propiedad.
+        'precio_base_lotes' => 'PRECIO BASE DE LOS :total LOTES',
+        'precio_base_lotes_frase' => 'Precio base de los :total lotes',
         'garantias_vencido' => 'Cierre de garantías: vencido',
         'garantias_hasta' => 'Hasta :fecha',
         'adjudicado_en' => 'Adjudicado en :monto',
