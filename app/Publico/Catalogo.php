@@ -25,6 +25,9 @@ use Illuminate\Support\Collection;
  */
 class Catalogo
 {
+    /** Direcciones de lotes que nombra la tarjeta del listado; el resto va como «y N más». */
+    public const LOTES_EN_TARJETA = 3;
+
     /** @return Collection<int, Remate> */
     public static function remates(): Collection
     {
@@ -69,6 +72,13 @@ class Catalogo
             'comuna' => (string) $lote->comuna,
             'region' => (string) $lote->region,
             'tipo' => $varios ? __('catalogo.tarjeta.lotes', ['n' => $r->lotes->count()]) : (string) $lote->tipo_propiedad,
+            // Varios lotes: la tarjeta nombra las propiedades. `todos` es para el buscador (encuentra también las que no se ven).
+            'lotes' => $varios ? [
+                'base' => __('catalogo.tarjeta.precio_base_lotes_frase', ['total' => $r->lotes->count()]),
+                'visibles' => $r->lotes->take(self::LOTES_EN_TARJETA)->map(fn (Lote $l) => ['orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo])->values()->all(),
+                'mas' => $r->lotes->count() > self::LOTES_EN_TARJETA ? __('catalogo.tarjeta.lotes_mas', ['n' => $r->lotes->count() - self::LOTES_EN_TARJETA]) : '',
+                'todos' => $r->lotes->map(fn (Lote $l) => $l->direccion ?: $l->titulo)->join(' '),
+            ] : null,
             'sup' => (float) $lote->superficie_util,
             'dorm' => (int) $lote->dormitorios,
             'banos' => (int) $lote->banos,
@@ -78,6 +88,7 @@ class Catalogo
             'visita' => $visita ? Formato::fecha($visita->inicia_en, $ahora) : '',
             'martillero' => $r->martillero?->name ?? 'Colliers',
             'precio' => (int) $r->lotes->sum('precio_base'),
+            'baseLotes' => self::etiquetaBaseLotes($r),
             'garantia' => $r->montoGarantia(),
             'limite' => $vista === Remate::VISTA_PROXIMO && $r->cierre_garantias_en
                 ? ($ahora->greaterThanOrEqualTo($r->cierre_garantias_en) ? __('catalogo.tarjeta.garantias_vencido') : __('catalogo.tarjeta.garantias_hasta', ['fecha' => Formato::diaHora($r->cierre_garantias_en)]))
@@ -171,6 +182,7 @@ class Catalogo
                 $lote->superficie_util ? __('catalogo.medidas.m2_utiles', ['n' => Formato::numero($lote->superficie_util, 2)]) : null,
                 $lote->dormitorios !== null ? __('catalogo.medidas.dorm_banos_corto', ['dorm' => $lote->dormitorios, 'banos' => $lote->banos ?? 0]) : null, self::etiquetaOcupacion($lote->ocupacion)])->filter()->join(' · '),
             'base' => (int) $r->lotes->sum('precio_base'),
+            'baseLotes' => self::etiquetaBaseLotes($r),
             'garantia' => $r->montoGarantia(),
             'incremento' => $r->incrementoMinimo(),
             'fecha' => Formato::fecha($r->abreEn(), $ahora),
@@ -184,7 +196,8 @@ class Catalogo
                 'descripcion' => __('remate.seo.' . ($vista === Remate::VISTA_PROXIMO ? 'proximo' : ($enVivo ? 'en_vivo' : 'cerrado')), [
                     'direccion' => $lote->direccion ?: $r->titulo,
                     'lugar' => collect([$lote->comuna, self::etiquetaTipo($lote->tipo_propiedad)])->filter()->join(', '),
-                    'base' => Formato::clp((int) $r->lotes->sum('precio_base')),
+                    'precio' => lcfirst(__($r->lotes->count() > 1 ? 'remate.caja.precio_base_lotes_monto' : 'remate.caja.precio_base_monto',
+                        ['total' => $r->lotes->count(), 'monto' => Formato::clp((int) $r->lotes->sum('precio_base'))])),
                     'fecha' => $r->abreEn() ? Formato::fechaLarga($r->abreEn()) . ', ' . $r->abreEn()->setTimezone(Formato::ZONA)->format('H:i') . Formato::zona() : '',
                 ]),
                 'imagen' => $fotos->first(),
@@ -216,9 +229,11 @@ class Catalogo
             'bases' => self::urlBases($r),
             'canal' => Configuracion::valor('enlace_canal_youtube') ?: null,
             'lotes' => $r->lotes->count() > 1 ? $r->lotes->map(fn (Lote $l) => [
-                'orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo, 'base' => $l->precio_base,
-                'horario' => Formato::fecha($l->abre_en, $ahora), 'estado' => $l->estado, 'actual' => $l->id === $lote->id,
-            ])->all() : [],
+                'orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo,
+                'detalle' => collect([self::etiquetaTipo($l->tipo_propiedad), $l->comuna])->filter()->join(' · '),
+                'base' => $l->precio_base, 'cierre' => Formato::fecha($l->cierra_en, $ahora), 'actual' => $l->id === $lote->id,
+            ])->values()->all() : [],
+            'loteOrden' => $lote->orden,
             'resultado' => in_array($vista, [Remate::VISTA_ADJUDICADO, Remate::VISTA_CERRADO], true)
                 ? ($r->lotes->where('estado', Lote::ESTADO_ADJUDICADO)->isNotEmpty() ? __('catalogo.tarjeta.adjudicado_en', ['monto' => Formato::clp((int) $r->lotes->where('estado', Lote::ESTADO_ADJUDICADO)->sum('precio_actual'))]) : __('catalogo.tarjeta.cerrado_sin_posturas'))
                 : null,
@@ -264,10 +279,16 @@ class Catalogo
                 return [
                     'id' => $r->slug, 'direccion' => $t['direccion'], 'ubicacion' => trim($t['comuna'] . ', ' . $t['region'], ', '),
                     'tipoSup' => collect([self::etiquetaTipo($t['tipo']), $t['sup'] ? __('catalogo.medidas.m2', ['n' => Formato::numero($t['sup'], 2)]) : null, $t['dorm'] ? __('catalogo.medidas.dorm_banos_corto', ['dorm' => $t['dorm'], 'banos' => $t['banos']]) : null])->filter()->join(' · '),
-                    'precio' => $t['precio'], 'garantia' => $t['garantia'], 'fecha' => $t['fecha'], 'estado' => mb_strtoupper(self::etiquetaEstado($t['estado'])),
+                    'precio' => $t['precio'], 'baseLotes' => $t['baseLotes'], 'garantia' => $t['garantia'], 'fecha' => $t['fecha'], 'estado' => mb_strtoupper(self::etiquetaEstado($t['estado'])),
                     'vivo' => $t['estado'] === 'En vivo', 'foto' => $t['foto'],
                 ];
             })->values()->all();
+    }
+
+    /** «PRECIO BASE DE LOS N LOTES» cuando el precio que se muestra es la suma; null con un solo lote (se ve como el diseño). */
+    private static function etiquetaBaseLotes(Remate $r): ?string
+    {
+        return $r->lotes->count() > 1 ? __('catalogo.tarjeta.precio_base_lotes', ['total' => $r->lotes->count()]) : null;
     }
 
     /** Tipo de propiedad para mostrar. El valor guardado (y filtrado) sigue en español; sin etiqueta, va tal cual. */

@@ -129,6 +129,13 @@ class EstadoCuenta
                     'remate' => $a->lote->remate->titulo . ' · ' . $a->lote->remate->folio,
                     'texto' => __('sala.js.lote_ganado', ['orden' => $a->lote->orden, 'precio' => Formato::clp($a->monto)]),
                     'url' => route('cuenta.estado', ['remate' => $a->lote->remate->slug]),
+                    // Con varios lotes, qué propiedad ganó y a qué subasta pertenece.
+                    'lote' => $a->lote->remate->lotes->count() > 1 ? [
+                        'direccion' => $a->lote->direccion ?: $a->lote->titulo,
+                        'posicion' => __('remate.lotes.lote_de', ['orden' => $a->lote->orden, 'total' => $a->lote->remate->lotes->count()]),
+                        'subasta' => __('remate.lotes.subasta', ['folio' => $a->lote->remate->folio]),
+                        'url' => route('remates.show', $a->lote->remate->slug),
+                    ] : null,
                 ])->values()->all(),
                 'inscripciones' => $garantias->map(fn (Garantia $g) => [
                     'titulo' => $g->remate->titulo, 'folio' => $g->remate->folio,

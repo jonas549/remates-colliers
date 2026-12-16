@@ -140,3 +140,11 @@ a.admin-form__borrador { display: inline-block; text-align: center; text-decorat
 
 /* Ficha en modo lectura (martillero a cargo del remate): los mismos datos, sin formulario. */
 .admin-gestion__lectura { margin-top: 14px; max-width: 720px; }
+
+/* Ficha del lote: a qué subasta pertenece y qué lugar ocupa. */
+.admin-lote-indicador { display: inline-block; background: #eef3fb; border-left: 3px solid #25408f; color: #16265a; font-size: 15px; font-weight: 600; padding: 8px 14px; margin: 4px 0 12px; }
+.admin-lote-indicador a { font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 1119.98px) {
+  .admin-lote-indicador a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+}

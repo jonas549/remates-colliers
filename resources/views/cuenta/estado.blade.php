@@ -69,7 +69,7 @@
                         @foreach ($d['adjudicaciones'] as $a)
                             <div class="cuenta__item">
                                 <span class="cuenta__item-marca cuenta__item-marca--ok">✓</span>
-                                <div class="cuenta__item-texto"><strong>{{ $a['texto'] }}</strong><br><a href="{{ $a['url'] }}">{{ $a['remate'] }}</a></div>
+                                <div class="cuenta__item-texto"><strong>{{ $a['texto'] }}</strong><br>@if ($a['lote'] ?? null){{ $a['lote']['direccion'] }} · {{ $a['lote']['posicion'] }} {{ __('remate.lotes.de_la') }} <a href="{{ $a['lote']['url'] }}">{{ $a['lote']['subasta'] }}</a><br>@endif<a href="{{ $a['url'] }}">{{ $a['remate'] }}</a></div>
                             </div>
                         @endforeach
                     </div>

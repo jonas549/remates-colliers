@@ -73,6 +73,10 @@
                 <div>
                     <div class="detalle__kicker">{{ __('remate.cabeza.folio') }} <span>{{ $r['folio'] }}</span></div>
                     <h1 class="detalle__titulo">{{ $r['direccion'] }}</h1>
+                    @if ($r['lotes'])
+                        {{-- La ficha muestra una propiedad: se dice qué lote es y de qué subasta, con enlace a la lista completa. --}}
+                        <div class="lote-de-subasta">{{ __('remate.lotes.lote_de', ['orden' => $r['loteOrden'], 'total' => count($r['lotes'])]) }} {{ __('remate.lotes.de_la') }} <a href="#lotes-de-la-subasta">{{ __('remate.lotes.subasta', ['folio' => $r['folio']]) }}</a></div>
+                    @endif
                     <div class="detalle__meta">{{ $r['meta'] }}</div>
                 </div>
                 <div class="detalle__acciones">
@@ -137,11 +141,27 @@
                     @endunless
 
                     @if ($r['lotes'])
-                        {{-- Varios lotes (sin diseño): lista simple; la ficha es la del lote que se remata ahora o el próximo. --}}
-                        <h2 class="detalle__h2">{{ __('remate.secciones.lotes') }}</h2>
-                        <div class="detalle__tabla-kv">
+                        {{-- Varios lotes (sin diseño): la ficha es la del lote que se remata ahora o el próximo, que queda destacado.
+                             Los lotes no tienen página pública propia: por eso la lista no enlaza. --}}
+                        <h2 class="detalle__h2" id="lotes-de-la-subasta">{{ __('remate.lotes.titulo') }}</h2>
+                        <div class="detalle-lotes" role="table" aria-labelledby="lotes-de-la-subasta">
+                            <div class="detalle-lotes__fila detalle-lotes__fila--cabeza" role="row">
+                                <span role="columnheader">{{ __('remate.lotes.columna_lote') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_propiedad') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_base') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_cierre') }}</span>
+                            </div>
                             @foreach ($r['lotes'] as $l)
-                                <div class="detalle__kv"><span class="detalle__kv-k">{{ $l['actual'] ? '▸ ' : '' }}{{ __('remate.secciones.lote', ['orden' => $l['orden'], 'direccion' => $l['direccion']]) }}</span><span class="detalle__kv-v">{{ $clp($l['base']) }} · {{ $l['horario'] }}</span></div>
+                                <div @class(['detalle-lotes__fila', 'es-actual' => $l['actual']]) role="row" @if ($l['actual']) aria-current="true" @endif>
+                                    <span class="detalle-lotes__orden" role="cell">{{ $l['orden'] }}</span>
+                                    <span class="detalle-lotes__propiedad" role="cell">
+                                        <span class="detalle-lotes__direccion">{{ $l['direccion'] }}</span>
+                                        <span class="detalle-lotes__detalle">{{ $l['detalle'] }}</span>
+                                        @if ($l['actual'])<span class="detalle-lotes__marca">{{ __('remate.lotes.viendo') }}</span>@endif
+                                    </span>
+                                    <span class="detalle-lotes__dato" role="cell"><span class="detalle-lotes__etiqueta" aria-hidden="true">{{ __('remate.lotes.columna_base') }}</span><span class="detalle-lotes__monto">{{ $clp($l['base']) }}</span></span>
+                                    <span class="detalle-lotes__dato" role="cell"><span class="detalle-lotes__etiqueta" aria-hidden="true">{{ __('remate.lotes.columna_cierre') }}</span><span>{{ $l['cierre'] }}</span></span>
+                                </div>
                             @endforeach
                         </div>
                     @endif
@@ -232,8 +252,8 @@
                                 <div class="detalle-remate__etiqueta">{{ __('remate.caja.puja_actual') }}</div>
                                 <div class="detalle-remate__precio" x-text="pujaActual"></div>
                                 <div class="detalle-remate__referencia">{!! __('remate.caja.pujas_ultima', ['total' => '<span x-text="total"></span>', 'hace' => '<span x-text="haceUltima"></span>']) !!}</div>
-                                <div class="detalle-remate__datos">
-                                    <div><div class="detalle-remate__dato-etiqueta">{{ __('remate.caja.precio_base') }}</div><div class="detalle-remate__dato-valor">{{ $clp($r['base']) }}</div></div>
+                                <div @class(['detalle-remate__datos', 'detalle-remate__datos--lotes' => $r['lotes']])>
+                                    <div><div class="detalle-remate__dato-etiqueta">{{ $r['baseLotes'] ?? __('remate.caja.precio_base') }}</div><div class="detalle-remate__dato-valor">{{ $clp($r['base']) }}</div></div>
                                     <div><div class="detalle-remate__dato-etiqueta">{{ __('remate.caja.incremento_minimo') }}</div><div class="detalle-remate__dato-valor">{{ $clp($r['incremento']) }}</div></div>
                                     <div><div class="detalle-remate__dato-etiqueta">{{ __('remate.caja.garantia') }}</div><div class="detalle-remate__dato-valor">{{ $clp($r['garantia']) }}</div></div>
                                     <div><div class="detalle-remate__dato-etiqueta">{{ __('remate.caja.referencia_uf') }}</div><div class="detalle-remate__dato-valor" x-text="pujaEnUf"></div></div>
@@ -248,14 +268,14 @@
                             @elseif ($cerrado)
                                 <div class="detalle-remate__etiqueta">{{ __('remate.caja.resultado') }}</div>
                                 <div class="detalle-remate__precio">{{ $r['resultado'] }}</div>
-                                <div class="detalle-remate__referencia">{{ __('remate.caja.precio_base_monto', ['monto' => $clp($r['base'])]) }}</div>
+                                <div class="detalle-remate__referencia">{{ $r['lotes'] ? __('remate.caja.precio_base_lotes_monto', ['total' => count($r['lotes']), 'monto' => $clp($r['base'])]) : __('remate.caja.precio_base_monto', ['monto' => $clp($r['base'])]) }}</div>
                             @else
                                 <div class="detalle-remate__contador">
                                     @foreach (['d' => __('remate.contador.dias'), 'h' => __('remate.contador.horas'), 'm' => __('remate.contador.min'), 's' => __('remate.contador.seg')] as $p => $etiqueta)
                                         <div class="detalle-remate__caja"><div class="detalle-remate__digito" x-text="partes.{{ $p }}"></div><div class="detalle-remate__caja-etiqueta">{{ $etiqueta }}</div></div>
                                     @endforeach
                                 </div>
-                                <div class="detalle-remate__etiqueta">{{ __('remate.caja.precio_base') }}</div>
+                                <div class="detalle-remate__etiqueta">{{ $r['baseLotes'] ?? __('remate.caja.precio_base') }}</div>
                                 <div class="detalle-remate__precio">{{ $clp($r['base']) }}</div>
                                 <div class="detalle-remate__referencia">@if ($enUf($r['base'])){{ __('remate.caja.referencia') }} <span>{{ $enUf($r['base']) }}</span> · @endif {{ __('remate.caja.sin_pujas_aun') }}</div>
                                 <div class="detalle-remate__datos">
@@ -431,7 +451,7 @@
                                 <div class="tarjeta__capa">
                                     <span @class(['badge-remate', 'recomendado__badge', 'badge-remate--vivo' => $rec['vivo'] && ! $vivo, 'badge-remate--proximo' => ! $rec['vivo'] || $vivo])>{{ $rec['estado'] }}</span>
                                     <div class="tarjeta__precio">
-                                        <div class="tarjeta__precio-etiqueta">{{ __('remate.recomendados.precio_base') }}</div>
+                                        <div class="tarjeta__precio-etiqueta">{{ $rec['baseLotes'] ?? __('remate.recomendados.precio_base') }}</div>
                                         <div class="tarjeta__precio-valor">{{ $clp($rec['precio']) }}</div>
                                     </div>
                                 </div>

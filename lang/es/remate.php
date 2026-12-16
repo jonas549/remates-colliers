@@ -113,10 +113,11 @@ return [
     ],
 
     // Descripción para buscadores y vista previa al compartir (QA 21/10, 3.4).
+    // :precio es «precio base $X» o «precio base de los N lotes $X» (con :Precio, en mayúscula inicial).
     'seo' => [
-        'proximo' => 'Remate de :direccion (:lugar). Precio base :base. Comienza el :fecha. Colliers Chile.',
-        'en_vivo' => 'Remate en vivo de :direccion (:lugar). Precio base :base. Mira la transmisión y puja en línea con Colliers Chile.',
-        'cerrado' => 'Remate de :direccion (:lugar), precio base :base. Revisa el resultado y los próximos remates de Colliers Chile.',
+        'proximo' => 'Remate de :direccion (:lugar). :Precio. Comienza el :fecha. Colliers Chile.',
+        'en_vivo' => 'Remate en vivo de :direccion (:lugar). :Precio. Mira la transmisión y puja en línea con Colliers Chile.',
+        'cerrado' => 'Remate de :direccion (:lugar), :precio. Revisa el resultado y los próximos remates de Colliers Chile.',
     ],
 
     'transmision' => [
@@ -126,9 +127,20 @@ return [
         'ver_canal' => 'Ver el canal de Colliers',
     ],
 
+    // Remate con varios lotes. Se lee «lote_de» + «de_la» + «subasta» (esta última es el enlace).
+    'lotes' => [
+        'titulo' => 'Lotes de esta subasta',
+        'lote_de' => 'Lote :orden de :total',
+        'de_la' => 'de la',
+        'subasta' => 'subasta :folio',
+        'columna_lote' => 'LOTE',
+        'columna_propiedad' => 'PROPIEDAD',
+        'columna_base' => 'PRECIO BASE',
+        'columna_cierre' => 'CIERRE',
+        'viendo' => 'El lote que estás viendo',
+    ],
+
     'secciones' => [
-        'lotes' => 'Lotes de este remate',
-        'lote' => 'Lote :orden · :direccion',
         'descripcion' => 'Descripción',
         'caracteristicas' => 'Características generales',
         'adicional' => 'Información adicional',
@@ -164,6 +176,7 @@ return [
         'cerrado_aviso' => 'Remate cerrado',
         'resultado' => 'RESULTADO',
         'precio_base_monto' => 'Precio base :monto',
+        'precio_base_lotes_monto' => 'Precio base de los :total lotes :monto',
         'referencia' => 'Referencia:',
         'sin_pujas_aun' => 'aún no hay pujas',
         'inicio' => 'INICIO',

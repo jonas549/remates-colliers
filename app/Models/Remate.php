@@ -160,12 +160,15 @@ class Remate extends Model
         return (int) $this->lotes()->sum('precio_base');
     }
 
-    /** Monto de la garantía en pesos, redondeado hacia arriba al peso. Aritmética entera, sin flotantes. */
-    public function montoGarantia(): int
+    /**
+     * Monto de la garantía en pesos, redondeado hacia arriba al peso. Aritmética entera, sin flotantes.
+     * `$base`: la suma de los precios base cuando los lotes ya están cargados (listados: evita una consulta por remate).
+     */
+    public function montoGarantia(?int $base = null): int
     {
         $centesimas = (int) round((float) $this->porcentajeGarantia() * 100);
 
-        return intdiv($this->baseGarantia() * $centesimas + 9999, 10000);
+        return intdiv(($base ?? $this->baseGarantia()) * $centesimas + 9999, 10000);
     }
 
     public function duracionLoteSegundos(?Lote $lote = null): int

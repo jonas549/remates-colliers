@@ -206,12 +206,16 @@
                         <th class="col-acciones">ACCIONES</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <template x-for="s in filtradas" :key="s.id">
+                {{-- Un <tbody> por subasta: su fila y, al desplegarla, la de sus lotes. --}}
+                <template x-for="s in filtradas" :key="s.id">
+                    <tbody>
                         <tr>
                             <td class="es-primera" :class="{ 'regla-vivo': s.estado === 'En vivo', 'regla-proxima': s.estado === 'Próxima', 'regla-borrador': s.estado === 'Borrador', 'regla-adjudicada': s.estado === 'Adjudicada' }">
                                 <div class="admin-tabla__principal" x-text="s.direccion"></div>
                                 <div class="admin-tabla__secundario"><span x-text="s.folio"></span> · <span x-text="s.comuna"></span> · <span x-text="s.martillero"></span></div>
+                                <template x-if="s.lotesDetalle.length">
+                                    <button type="button" class="admin-lotes__boton" @click="alternarLotes(s.id)" :aria-expanded="lotesAbiertos.includes(s.id)" :aria-controls="'lotes-' + s.id" x-text="etiquetaLotes(s)"></button>
+                                </template>
                                 <div class="admin-acciones-menu">
                                     <button type="button" class="admin-acciones-menu__boton" @click="menuAbierto = s.id" aria-haspopup="dialog">Acciones ▾</button>
                                 </div>
@@ -248,8 +252,31 @@
                                 </div>
                             </td>
                         </tr>
-                    </template>
-                </tbody>
+                        <template x-if="lotesAbiertos.includes(s.id)">
+                            <tr class="admin-lotes" :id="'lotes-' + s.id">
+                                <td colspan="8">
+                                    <div class="admin-lotes__caja">
+                                        <div class="admin-lotes__titulo">Lotes de la subasta <span x-text="s.folio"></span></div>
+                                        <ol class="admin-lotes__lista">
+                                            <template x-for="l in s.lotesDetalle" :key="l.id">
+                                                <li class="admin-lotes__fila">
+                                                    <span class="admin-lotes__orden" x-text="'Lote ' + l.posicion"></span>
+                                                    <span class="admin-lotes__propiedad">
+                                                        <template x-if="l.ficha"><a :href="l.ficha" x-text="l.direccion"></a></template>
+                                                        <template x-if="!l.ficha"><span class="admin-tabla__principal" x-text="l.direccion"></span></template>
+                                                        <span class="admin-tabla__secundario" x-text="l.detalle"></span>
+                                                    </span>
+                                                    <span class="admin-lotes__base"><span class="admin-lotes__etiqueta">Precio base</span> <span x-text="l.base"></span></span>
+                                                    <span><span class="badge-admin" :class="'badge-admin--' + l.tono" x-text="l.estado.toUpperCase()"></span></span>
+                                                </li>
+                                            </template>
+                                        </ol>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </template>
             </table>
             <template x-if="filtradas.length === 0">
                 <div class="admin-postores__vacio">No hay subastas con ese filtro.</div>

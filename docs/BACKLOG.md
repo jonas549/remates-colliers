@@ -1,6 +1,6 @@
 # BACKLOG — Remates Colliers · Fase 3
 
-> **Registro vivo del avance.** Última actualización: **2026-12-15** (el SII como fuente de la UF sin clave, en rama con PR y **sin desplegar**, ver R; observaciones de TI de Colliers: UF, video de YouTube y horarios de visita, ya en `main`, ver V, L e I). Antes: 2026-12-10 («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
+> **Registro vivo del avance.** Última actualización: **2026-12-16** (orden de subastas y lotes en el panel y en el sitio, en rama con PR y **sin desplegar**, ver I y N). Antes: 2026-12-15 (el SII como fuente de la UF sin clave, ya en `main`, ver R; observaciones de TI de Colliers: UF, video de YouTube y horarios de visita, ya en `main`, ver V, L e I). Antes: 2026-12-10 («Borrar remate» en el panel, ver I). Antes: 2026-12-09 (prueba de carga y de punta a punta para producción, `colliers:prueba-produccion` y su limpieza; UF con la CMF como fuente; ver Q y R). Antes: 2026-10-23 (**OPcache es bloqueante** para el remate en vivo, ver R).
 > Se actualiza en el mismo commit que termina cada tarea (contrato de trabajo, `CLAUDE.md` §4).
 > Si este archivo y `CLAUDE.md` §8/§10 no coinciden, **manda este archivo**.
 
@@ -21,12 +21,12 @@ nota *(verifica Jonas en el sandbox)*.
 | J | Motor de subastas en tiempo real ⚠️ | En progreso | 34/38 |
 | D | Autenticación y registro de postores | En progreso | 14/17 |
 | K | Sala de puja conectada al motor real | En progreso | 20/21 |
-| I | Remates y lotes + panel del martillero | **Completo** | 22/22 |
+| I | Remates y lotes + panel del martillero | **Completo** | 24/24 |
 | V | Configuración autoadministrable y SMTP | En progreso | 13/15 |
 | G | Postores | **Completo** | 8/8 |
 | H | Garantías | En progreso | 10/12 |
 | M | Notificaciones | En progreso | 7/8 |
-| N | Sitio público | En progreso | 26/27 |
+| N | Sitio público | En progreso | 31/33 |
 | L | Streaming | **Completo** | 5/5 |
 | E/F | Componentes y estructura del panel | En progreso | 3/5 |
 | O | Reportes | En progreso | 8/9 |
@@ -312,6 +312,12 @@ con los componentes del panel. Migración aditiva: `lotes.nota_cierre`, `remates
 - [x] **«Cerrar sesión» legible con el mouse encima** *(QA del 20/09, punto 6)*: `.boton-enlace:hover` lo dejaba del color del fondo marino de la barra *(`panel-remates.mjs` compara el color del texto con el del fondo)*
 - [x] **Borrar un horario de visita pide confirmación** *(15/12, observación de TI: se borraba de inmediato)*: modal como el de «Borrar remate», con fecha, hora y propiedad *(`ObservacionesTiTest`; recorrido en navegador, también a 375 px)*
 
+**Orden de subastas y lotes (16/12, observación de TI, opción A):**
+
+- [x] Listado «Subastas»: cada remate despliega sus lotes en orden (posición, dirección con enlace a su ficha, precio base y estado), también con un solo lote; sin consultas por remate
+- [x] Ficha del lote: «Subasta R-… · Lote 2 de 3» con enlace a la subasta
+
+
 ## V — Configuración autoadministrable y SMTP · En progreso
 
 Reestructurada el 17/09 a pedido de Jonas: Configuración pasó de una pantalla larga a **9 pantallas**, desplegadas como
@@ -439,6 +445,16 @@ que se actualiza solo con una puja real, inscripción desde el detalle a 375 px,
   - Corregido de paso: el nombre del postor en la cabecera de la sala medía 22 px de alto en tablet (ya pasaba en español)
   - [x] **Condiciones del remate: el párrafo de la garantía en inglés** *(QA de Jonas 21/10, 3.2)*: salía de Configuración, solo en español. Mientras el texto sea el de fábrica, sale de `remate.secciones.condicion_garantia` en cada idioma; si Colliers lo edita en el panel, se muestra tal cual en los dos (regla del 20/10: el contenido del panel va en español). La ayuda del campo en el panel lo explica *(`IdiomaTest`; `qa-visibles.mjs`: los tres párrafos en inglés)*
   - [ ] Lista de términos del negocio revisada por Jonas (glosario base aprobado el 20/10)
+
+**Orden de subastas y lotes (16/12, observación de TI, opción B):**
+
+- [x] Ficha pública con varios lotes: «Lotes de esta subasta» (orden, dirección, tipo, precio base, cierre) con el lote que se ve destacado
+- [x] Tarjeta y tabla del listado: nombran las direcciones (las 3 primeras y «y N más»); el buscador las encuentra todas
+- [x] Ficha, sala y Mi cuenta: «Lote 2 de 3 de la subasta R-…» con enlace
+- [x] Recuadro de la ficha pública con varios lotes: «Precio base de los N lotes» (es la suma), en próximo, en vivo y cerrado; con un lote queda igual
+- [x] El mismo «Precio base de los N lotes» en la tarjeta, la tabla, el destacado de la portada, el login, los recomendados y la descripción al compartir
+- [ ] Página pública por lote: no existe (la ficha muestra el lote vigente), por eso la lista no enlaza *(decide Jonas / cliente)*
+
 
 ## L — Streaming · Completo
 

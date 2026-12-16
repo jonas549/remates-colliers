@@ -162,3 +162,30 @@
 .admin-pruebas__select { border: 1px solid #d5dae3; padding: 10px 12px; font: inherit; font-size: 14px; letter-spacing: normal; color: #1d2530; min-height: 44px; background: #fff; min-width: 220px; }
 .admin-pruebas > .admin-pruebas__alerta { margin: 14px 0 0; }
 .admin-pruebas__alerta a { color: #8c0f22; font-weight: 700; }
+
+/* Lotes de cada subasta, desplegables bajo su fila. */
+.admin-lotes__boton { display: block; margin-top: 8px; border: 0; background: transparent; padding: 0; color: #25408f; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.admin-lotes__boton:hover { text-decoration: underline; }
+.admin-tabla--subastas .admin-lotes > td { padding: 0 0 16px; background: #ffffff; }
+.admin-lotes__caja { background: #f4f7fc; border-left: 3px solid #25408f; padding: 14px 18px 6px; margin-left: -2px; box-sizing: border-box; }
+.admin-lotes__titulo { font-size: 11px; letter-spacing: 0.12em; font-weight: 700; color: #5b6572; text-transform: uppercase; margin-bottom: 4px; }
+.admin-lotes__lista { list-style: none; margin: 0; padding: 0; }
+.admin-lotes__fila { display: grid; grid-template-columns: 96px minmax(0, 1fr) 220px 130px; gap: 6px 18px; align-items: center; padding: 10px 0; border-top: 1px solid #dbe1ec; }
+.admin-lotes__orden { font-weight: 700; color: #16265a; white-space: nowrap; }
+.admin-lotes__propiedad { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.admin-lotes__propiedad a, .admin-lotes__propiedad .admin-tabla__principal { overflow-wrap: anywhere; }
+.admin-lotes__base { font-variant-numeric: tabular-nums; color: #16265a; }
+.admin-lotes__etiqueta { font-size: 12px; color: #8c95a3; }
+
+@media (max-width: 1119.98px) {
+  .admin-lotes__boton { min-height: 44px; margin-top: 4px; }
+  /* La tabla tiene scroll horizontal: la lista se queda fija y ocupa solo el ancho visible. */
+  .admin-tabla--subastas .admin-lotes > td:first-child { position: static; box-shadow: none; }
+  .admin-lotes__caja { position: sticky; left: 0; margin-left: 0; width: calc(100vw - 40px); }
+}
+
+@media (max-width: 759.98px) {
+  .admin-lotes__fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-lotes__propiedad { grid-column: 1 / -1; grid-row: 2; }
+  .admin-lotes__base { grid-column: 1 / -1; grid-row: 3; }
+}

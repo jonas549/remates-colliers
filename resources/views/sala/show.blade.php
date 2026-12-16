@@ -79,6 +79,9 @@
                     <div class="sala__ficha">
                         <div class="sala__ficha-fila">
                             <div style="min-width: 0">
+                                @if ($real)
+                                    <div class="lote-de-subasta" x-show="etiquetaLote"><span x-text="etiquetaLote"></span> {{ __('remate.lotes.de_la') }} <a href="{{ route('remates.show', $propiedad['slug']) }}">{{ __('remate.lotes.subasta', ['folio' => $propiedad['folio']]) }}</a></div>
+                                @endif
                                 <h1 class="sala__titulo" @if ($real) x-text="info.direccion" @endif>{{ $propiedad['direccion'] }}</h1>
                                 <div class="sala__meta" @if ($real) x-text="info.meta" @endif>{{ $propiedad['meta'] }}</div>
                             </div>

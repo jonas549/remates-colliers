@@ -107,7 +107,7 @@ export default ({ remates, sesion, rutas, columnas = 3 }) => ({
         const lista = this.remates.filter((l) =>
             (this.estado === 'Todos' || l.estado === this.estado) &&
             (this.ocupacion === 'Todas' || l.ocupacion === this.ocupacion) &&
-            (!texto || (l.direccion + ' ' + l.comuna + ' ' + l.region + ' ' + l.tipo).toLowerCase().includes(texto)) &&
+            (!texto || (l.direccion + ' ' + l.comuna + ' ' + l.region + ' ' + l.tipo + ' ' + (l.lotes?.todos || '')).toLowerCase().includes(texto)) &&
             this.cumpleExtra(l));
         const orden = this.orden;
         return lista.sort((a, b) => {
@@ -138,18 +138,22 @@ export default ({ remates, sesion, rutas, columnas = 3 }) => ({
             statusClase = 'tarjeta__estado-valor--proximo';
         }
         const extras = [l.estac ? t('listado.estacionamientos', { n: l.estac }) : '', l.bodega ? t('listado.bodega') : ''].filter(Boolean).join(' · ');
+        // Varios lotes: superficie, dormitorios y ocupación son de una sola propiedad; no se muestran como si fueran de todas.
+        const varios = !!l.lotes;
         return {
             id: l.id,
             href: rutas.detalle.replace('__ID__', l.id),
             foto: l.foto,
             direccion: l.direccion,
             ubicacion: l.comuna + ', ' + l.region,
-            tipoSup: etiquetaDato('tipos', l.tipo) + (l.sup ? ' · ' + t('listado.superficie', { sup: idioma() === 'en' ? String(l.sup) : String(l.sup).replace('.', ',') }) : ''),
+            lotes: l.lotes || null,
+            tipoSup: etiquetaDato('tipos', l.tipo) + (l.sup && !varios ? ' · ' + t('listado.superficie', { sup: idioma() === 'en' ? String(l.sup) : String(l.sup).replace('.', ',') }) : ''),
             dormBanos: l.dorm ? t('listado.dorm_banos', { dorm: l.dorm, banos: l.banos }) : etiquetaDato('tipos', l.tipo),
             extras,
-            ocupacion: etiquetaDato('ocupaciones', l.ocupacion),
+            ocupacion: varios ? '—' : etiquetaDato('ocupaciones', l.ocupacion),
             ocupacionClase: l.ocupacion === 'Ocupada' ? 'tarjeta__chip--ocupada' : 'tarjeta__chip--desocupada',
             precio: clp(l.precio),
+            baseLotes: l.baseLotes || '',
             garantia: clp(l.garantia),
             limite: l.limite,
             fecha: l.fecha,

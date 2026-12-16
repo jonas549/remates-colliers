@@ -26,6 +26,10 @@ return [
 
     'tarjeta' => [
         'lotes' => ':n lots',
+        'lotes_mas' => 'and :n more',
+        // The starting price of an auction with several lots is the total: it says so, to avoid reading it as one property's.
+        'precio_base_lotes' => 'STARTING PRICE OF ALL :total LOTS',
+        'precio_base_lotes_frase' => 'Starting price of all :total lots',
         'garantias_vencido' => 'Deposit deadline: passed',
         'garantias_hasta' => 'Until :fecha',
         'adjudicado_en' => 'Awarded at :monto',

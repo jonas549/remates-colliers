@@ -114,10 +114,11 @@ return [
     ],
 
     // Description for search engines and link previews (QA 21/10, 3.4).
+    // :precio is "starting price $X" or "starting price of all N lots $X" (:Precio starts with a capital).
     'seo' => [
-        'proximo' => 'Auction of :direccion (:lugar). Starting price :base. Starts :fecha. Colliers Chile.',
-        'en_vivo' => 'Live auction of :direccion (:lugar). Starting price :base. Watch the broadcast and bid online with Colliers Chile.',
-        'cerrado' => 'Auction of :direccion (:lugar), starting price :base. See the result and upcoming Colliers Chile auctions.',
+        'proximo' => 'Auction of :direccion (:lugar). :Precio. Starts :fecha. Colliers Chile.',
+        'en_vivo' => 'Live auction of :direccion (:lugar). :Precio. Watch the broadcast and bid online with Colliers Chile.',
+        'cerrado' => 'Auction of :direccion (:lugar), :precio. See the result and upcoming Colliers Chile auctions.',
     ],
 
     'transmision' => [
@@ -127,9 +128,20 @@ return [
         'ver_canal' => 'Visit the Colliers channel',
     ],
 
+    // Remate con varios lotes. Se lee «lote_de» + «de_la» + «subasta» (esta última es el enlace).
+    'lotes' => [
+        'titulo' => 'Lots in this auction',
+        'lote_de' => 'Lot :orden of :total',
+        'de_la' => 'in',
+        'subasta' => 'auction :folio',
+        'columna_lote' => 'LOT',
+        'columna_propiedad' => 'PROPERTY',
+        'columna_base' => 'STARTING PRICE',
+        'columna_cierre' => 'CLOSES',
+        'viendo' => 'The lot you are viewing',
+    ],
+
     'secciones' => [
-        'lotes' => 'Lots in this auction',
-        'lote' => 'Lot :orden · :direccion',
         'descripcion' => 'Description',
         'caracteristicas' => 'Key features',
         'adicional' => 'Additional information',
@@ -165,6 +177,7 @@ return [
         'cerrado_aviso' => 'Auction closed',
         'resultado' => 'RESULT',
         'precio_base_monto' => 'Starting price :monto',
+        'precio_base_lotes_monto' => 'Starting price of all :total lots :monto',
         'referencia' => 'Reference:',
         'sin_pujas_aun' => 'no bids yet',
         'inicio' => 'START',

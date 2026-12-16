@@ -146,6 +146,8 @@ class PruebaProduccionTest extends TestCase
 
     public function test_prueba_completa_en_produccion_oculta_verificada_y_sin_correos_fuera_del_buzon(): void
     {
+        // El cliente HTTP descarta las cookies vencidas según el reloj REAL: con una fecha fija ya pasada, el ingreso da 419.
+        $this->viajar((new \DateTimeImmutable('tomorrow 15:00', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s'));
         $reales = $this->datosReales();
         $antes = RespaldoBase::conteos();
         $this->servidorEnProceso();
