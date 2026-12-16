@@ -26,6 +26,7 @@ return [
 
     'tarjeta' => [
         'lotes' => ':n lots',
+        'lotes_mas' => 'and :n more',
         'garantias_vencido' => 'Deposit deadline: passed',
         'garantias_hasta' => 'Until :fecha',
         'adjudicado_en' => 'Awarded at :monto',

@@ -12,7 +12,7 @@
     $puedeEnVivo = auth()->user()?->tienePermiso('en_vivo') || $remate->martillero_id === auth()->id();
     $editable = $editable && $puedeEditar;
     $campo = fn (string $nombre) => $errors->has($nombre) ? 'es-invalido' : '';
-    $estadoLote = ['programado' => ['Programado', 'proximo'], 'abierto' => ['Abierto', 'vivo'], 'liquidando' => ['Liquidando', 'revision'], 'adjudicado' => ['Adjudicado', 'adjudicada'], 'desierto' => ['Desierto', 'cerrado'], 'cerrado' => ['Cerrado', 'cerrado'], 'incumplido' => ['Incumplido', 'rechazada']];
+    $estadoLote = fn (\App\Models\Lote $l) => \App\Remates\PresentacionRemate::estadoLote($remate, $l, \Carbon\CarbonImmutable::now('UTC'));
     $puedeCancelar = in_array($vista, [Remate::VISTA_BORRADOR, Remate::VISTA_PROXIMO], true);
     $puedeRepublicar = in_array($vista, [Remate::VISTA_CERRADO, Remate::VISTA_ADJUDICADO, Remate::VISTA_CANCELADO], true);
     $publico = in_array($vista, [Remate::VISTA_PROXIMO, Remate::VISTA_EN_VIVO, Remate::VISTA_ADJUDICADO, Remate::VISTA_CERRADO], true);
@@ -168,7 +168,7 @@
                                         <div class="admin-tabla__principal">{{ $lote->orden }}. {{ $lote->direccion ?: $lote->titulo }}</div>
                                         <div class="admin-tabla__secundario">{{ collect([$lote->tipo_propiedad, $lote->comuna])->filter()->join(' · ') }}</div>
                                     </td>
-                                    <td><span class="badge-admin badge-admin--{{ $estadoLote[$lote->estado][1] ?? 'cerrado' }}">{{ mb_strtoupper($estadoLote[$lote->estado][0] ?? $lote->estado) }}</span></td>
+                                    <td><span class="badge-admin badge-admin--{{ $estadoLote($lote)[1] }}">{{ mb_strtoupper($estadoLote($lote)[0]) }}</span></td>
                                     <td class="es-num">{{ Formato::clp($lote->precio_base) }}</td>
                                     <td class="es-fuerte">{{ $lote->precio_actual ? Formato::clp($lote->precio_actual) : '—' }}</td>
                                     <td>{{ Formato::fechaCorta($lote->abre_en) }}</td>

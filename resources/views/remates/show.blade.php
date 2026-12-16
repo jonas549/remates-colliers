@@ -73,6 +73,10 @@
                 <div>
                     <div class="detalle__kicker">{{ __('remate.cabeza.folio') }} <span>{{ $r['folio'] }}</span></div>
                     <h1 class="detalle__titulo">{{ $r['direccion'] }}</h1>
+                    @if ($r['lotes'])
+                        {{-- La ficha muestra una propiedad: se dice qué lote es y de qué subasta, con enlace a la lista completa. --}}
+                        <div class="lote-de-subasta">{{ __('remate.lotes.lote_de', ['orden' => $r['loteOrden'], 'total' => count($r['lotes'])]) }} {{ __('remate.lotes.de_la') }} <a href="#lotes-de-la-subasta">{{ __('remate.lotes.subasta', ['folio' => $r['folio']]) }}</a></div>
+                    @endif
                     <div class="detalle__meta">{{ $r['meta'] }}</div>
                 </div>
                 <div class="detalle__acciones">
@@ -137,11 +141,27 @@
                     @endunless
 
                     @if ($r['lotes'])
-                        {{-- Varios lotes (sin diseño): lista simple; la ficha es la del lote que se remata ahora o el próximo. --}}
-                        <h2 class="detalle__h2">{{ __('remate.secciones.lotes') }}</h2>
-                        <div class="detalle__tabla-kv">
+                        {{-- Varios lotes (sin diseño): la ficha es la del lote que se remata ahora o el próximo, que queda destacado.
+                             Los lotes no tienen página pública propia: por eso la lista no enlaza. --}}
+                        <h2 class="detalle__h2" id="lotes-de-la-subasta">{{ __('remate.lotes.titulo') }}</h2>
+                        <div class="detalle-lotes" role="table" aria-labelledby="lotes-de-la-subasta">
+                            <div class="detalle-lotes__fila detalle-lotes__fila--cabeza" role="row">
+                                <span role="columnheader">{{ __('remate.lotes.columna_lote') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_propiedad') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_base') }}</span>
+                                <span role="columnheader">{{ __('remate.lotes.columna_cierre') }}</span>
+                            </div>
                             @foreach ($r['lotes'] as $l)
-                                <div class="detalle__kv"><span class="detalle__kv-k">{{ $l['actual'] ? '▸ ' : '' }}{{ __('remate.secciones.lote', ['orden' => $l['orden'], 'direccion' => $l['direccion']]) }}</span><span class="detalle__kv-v">{{ $clp($l['base']) }} · {{ $l['horario'] }}</span></div>
+                                <div @class(['detalle-lotes__fila', 'es-actual' => $l['actual']]) role="row" @if ($l['actual']) aria-current="true" @endif>
+                                    <span class="detalle-lotes__orden" role="cell">{{ $l['orden'] }}</span>
+                                    <span class="detalle-lotes__propiedad" role="cell">
+                                        <span class="detalle-lotes__direccion">{{ $l['direccion'] }}</span>
+                                        <span class="detalle-lotes__detalle">{{ $l['detalle'] }}</span>
+                                        @if ($l['actual'])<span class="detalle-lotes__marca">{{ __('remate.lotes.viendo') }}</span>@endif
+                                    </span>
+                                    <span class="detalle-lotes__dato" role="cell"><span class="detalle-lotes__etiqueta" aria-hidden="true">{{ __('remate.lotes.columna_base') }}</span><span class="detalle-lotes__monto">{{ $clp($l['base']) }}</span></span>
+                                    <span class="detalle-lotes__dato" role="cell"><span class="detalle-lotes__etiqueta" aria-hidden="true">{{ __('remate.lotes.columna_cierre') }}</span><span>{{ $l['cierre'] }}</span></span>
+                                </div>
                             @endforeach
                         </div>
                     @endif

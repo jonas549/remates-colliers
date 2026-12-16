@@ -25,6 +25,9 @@ use Illuminate\Support\Collection;
  */
 class Catalogo
 {
+    /** Direcciones de lotes que nombra la tarjeta del listado; el resto va como «y N más». */
+    public const LOTES_EN_TARJETA = 3;
+
     /** @return Collection<int, Remate> */
     public static function remates(): Collection
     {
@@ -69,6 +72,12 @@ class Catalogo
             'comuna' => (string) $lote->comuna,
             'region' => (string) $lote->region,
             'tipo' => $varios ? __('catalogo.tarjeta.lotes', ['n' => $r->lotes->count()]) : (string) $lote->tipo_propiedad,
+            // Varios lotes: la tarjeta nombra las propiedades. `todos` es para el buscador (encuentra también las que no se ven).
+            'lotes' => $varios ? [
+                'visibles' => $r->lotes->take(self::LOTES_EN_TARJETA)->map(fn (Lote $l) => ['orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo])->values()->all(),
+                'mas' => $r->lotes->count() > self::LOTES_EN_TARJETA ? __('catalogo.tarjeta.lotes_mas', ['n' => $r->lotes->count() - self::LOTES_EN_TARJETA]) : '',
+                'todos' => $r->lotes->map(fn (Lote $l) => $l->direccion ?: $l->titulo)->join(' '),
+            ] : null,
             'sup' => (float) $lote->superficie_util,
             'dorm' => (int) $lote->dormitorios,
             'banos' => (int) $lote->banos,
@@ -216,9 +225,11 @@ class Catalogo
             'bases' => self::urlBases($r),
             'canal' => Configuracion::valor('enlace_canal_youtube') ?: null,
             'lotes' => $r->lotes->count() > 1 ? $r->lotes->map(fn (Lote $l) => [
-                'orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo, 'base' => $l->precio_base,
-                'horario' => Formato::fecha($l->abre_en, $ahora), 'estado' => $l->estado, 'actual' => $l->id === $lote->id,
-            ])->all() : [],
+                'orden' => $l->orden, 'direccion' => $l->direccion ?: $l->titulo,
+                'detalle' => collect([self::etiquetaTipo($l->tipo_propiedad), $l->comuna])->filter()->join(' · '),
+                'base' => $l->precio_base, 'cierre' => Formato::fecha($l->cierra_en, $ahora), 'actual' => $l->id === $lote->id,
+            ])->values()->all() : [],
+            'loteOrden' => $lote->orden,
             'resultado' => in_array($vista, [Remate::VISTA_ADJUDICADO, Remate::VISTA_CERRADO], true)
                 ? ($r->lotes->where('estado', Lote::ESTADO_ADJUDICADO)->isNotEmpty() ? __('catalogo.tarjeta.adjudicado_en', ['monto' => Formato::clp((int) $r->lotes->where('estado', Lote::ESTADO_ADJUDICADO)->sum('precio_actual'))]) : __('catalogo.tarjeta.cerrado_sin_posturas'))
                 : null,

@@ -8,6 +8,7 @@ export default ({ subastas, abierto = false, uf = 0, porcentajeGlobal = 10, incr
     filtro: 'Todas',
     cerrar: null,
     menuAbierto: null,
+    lotesAbiertos: [],
     base: String(base).replace(/[^\d]/g, ''),
     incremento: String(incremento).replace(/[^\d]/g, ''),
     porcentaje: String(porcentaje),
@@ -25,6 +26,17 @@ export default ({ subastas, abierto = false, uf = 0, porcentajeGlobal = 10, incr
 
     get filtradas() {
         return this.subastas.filter((s) => this.coincide(s, this.filtro));
+    },
+
+    // Lotes de cada subasta, desplegables bajo su fila (pueden quedar varias abiertas a la vez).
+    alternarLotes(id) {
+        this.lotesAbiertos = this.lotesAbiertos.includes(id) ? this.lotesAbiertos.filter((x) => x !== id) : [...this.lotesAbiertos, id];
+    },
+
+    etiquetaLotes(s) {
+        const n = s.lotesDetalle.length;
+        const abierto = this.lotesAbiertos.includes(s.id);
+        return (abierto ? 'Ocultar ' : 'Ver ') + (n === 1 ? '1 lote' : n + ' lotes') + (abierto ? ' ▴' : ' ▾');
     },
 
     cuenta(filtro) {

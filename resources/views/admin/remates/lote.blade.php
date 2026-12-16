@@ -13,7 +13,11 @@
     <div class="admin-encabezado">
         <div class="admin-encabezado__texto">
             <div class="admin-gestion__migas"><a href="{{ route('admin.subastas') }}">Subastas</a> / <a href="{{ route('admin.remates.show', $remate) }}">{{ $remate->folio }}</a> / {{ $nuevo ? 'Nuevo lote' : 'Lote ' . $lote->orden }}</div>
-            <div class="admin-encabezado__kicker">{{ $nuevo ? 'NUEVO LOTE' : 'LOTE ' . $lote->orden }}</div>
+            @if ($nuevo)
+                <div class="admin-encabezado__kicker">NUEVO LOTE</div>
+            @else
+                <div class="admin-lote-indicador"><a href="{{ route('admin.remates.show', $remate) }}">Subasta {{ $remate->folio }}</a> · Lote {{ $lote->orden }} de {{ $remate->lotes()->count() }}</div>
+            @endif
             <h1 class="admin-encabezado__titulo">{{ $nuevo ? 'Datos del activo' : ($lote->direccion ?: $lote->titulo) }}</h1>
         </div>
         <div class="admin-encabezado__acciones">

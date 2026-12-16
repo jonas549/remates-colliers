@@ -127,9 +127,20 @@ return [
         'ver_canal' => 'Visit the Colliers channel',
     ],
 
+    // Remate con varios lotes. Se lee «lote_de» + «de_la» + «subasta» (esta última es el enlace).
+    'lotes' => [
+        'titulo' => 'Lots in this auction',
+        'lote_de' => 'Lot :orden of :total',
+        'de_la' => 'in',
+        'subasta' => 'auction :folio',
+        'columna_lote' => 'LOT',
+        'columna_propiedad' => 'PROPERTY',
+        'columna_base' => 'STARTING PRICE',
+        'columna_cierre' => 'CLOSES',
+        'viendo' => 'The lot you are viewing',
+    ],
+
     'secciones' => [
-        'lotes' => 'Lots in this auction',
-        'lote' => 'Lot :orden · :direccion',
         'descripcion' => 'Description',
         'caracteristicas' => 'Key features',
         'adicional' => 'Additional information',

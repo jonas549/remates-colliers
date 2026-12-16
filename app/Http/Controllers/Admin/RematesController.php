@@ -47,6 +47,10 @@ class RematesController extends Controller
 
         return view('admin.subastas', [
             'subastas' => $remates->map(fn (Remate $r) => PresentacionRemate::fila($r, $ahora) + [
+                // Los lotes de cada subasta, desplegables bajo su fila. El martillero no abre la ficha del lote: sin enlace.
+                'lotesDetalle' => array_map(fn (array $l) => $l + [
+                    'ficha' => $user->tienePermiso('remates.editar') ? route('admin.lotes.edit', [$r->id, $l['id']]) : null,
+                ], PresentacionRemate::lotes($r, $ahora)),
                 'urls' => [
                     'ficha' => route('admin.remates.show', $r),
                     'enVivo' => route('admin.remates.en-vivo', $r),

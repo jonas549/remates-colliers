@@ -26,6 +26,7 @@ return [
 
     'tarjeta' => [
         'lotes' => ':n lotes',
+        'lotes_mas' => 'y :n más',
         'garantias_vencido' => 'Cierre de garantías: vencido',
         'garantias_hasta' => 'Hasta :fecha',
         'adjudicado_en' => 'Adjudicado en :monto',

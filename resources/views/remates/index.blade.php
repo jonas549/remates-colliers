@@ -291,7 +291,13 @@
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#25408f" stroke-width="1.5"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"></path></svg>
                                                 <span x-text="l.tipoSup"></span>
                                             </div>
-                                            <div class="tarjeta__chips">
+                                            <template x-if="l.lotes">
+                                                <ul class="tarjeta__lotes">
+                                                    <template x-for="p in l.lotes.visibles" :key="p.orden"><li x-text="p.orden + '. ' + p.direccion"></li></template>
+                                                    <template x-if="l.lotes.mas"><li class="tarjeta__lotes-mas" x-text="l.lotes.mas"></li></template>
+                                                </ul>
+                                            </template>
+                                            <div class="tarjeta__chips" x-show="!l.lotes">
                                                 <span class="tarjeta__chip" x-text="l.dormBanos"></span>
                                                 <template x-if="l.extras"><span class="tarjeta__chip" x-text="l.extras"></span></template>
                                                 <span class="tarjeta__chip" :class="l.ocupacionClase" x-text="l.ocupacion"></span>
@@ -367,6 +373,12 @@
                                         <td>
                                             <div class="listado__tabla-direccion" x-text="l.direccion"></div>
                                             <div class="listado__tabla-ubicacion" x-text="l.ubicacion"></div>
+                                            <template x-if="l.lotes">
+                                                <ul class="tarjeta__lotes">
+                                                    <template x-for="p in l.lotes.visibles" :key="p.orden"><li x-text="p.orden + '. ' + p.direccion"></li></template>
+                                                    <template x-if="l.lotes.mas"><li class="tarjeta__lotes-mas" x-text="l.lotes.mas"></li></template>
+                                                </ul>
+                                            </template>
                                         </td>
                                         <td x-text="l.tipoSup"></td>
                                         <td x-text="l.ocupacion"></td>
