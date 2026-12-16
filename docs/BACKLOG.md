@@ -26,7 +26,7 @@ nota *(verifica Jonas en el sandbox)*.
 | G | Postores | **Completo** | 8/8 |
 | H | Garantías | En progreso | 10/12 |
 | M | Notificaciones | En progreso | 7/8 |
-| N | Sitio público | En progreso | 29/31 |
+| N | Sitio público | En progreso | 30/32 |
 | L | Streaming | **Completo** | 5/5 |
 | E/F | Componentes y estructura del panel | En progreso | 3/5 |
 | O | Reportes | En progreso | 8/9 |
@@ -451,6 +451,7 @@ que se actualiza solo con una puja real, inscripción desde el detalle a 375 px,
 - [x] Ficha pública con varios lotes: «Lotes de esta subasta» (orden, dirección, tipo, precio base, cierre) con el lote que se ve destacado
 - [x] Tarjeta y tabla del listado: nombran las direcciones (las 3 primeras y «y N más»); el buscador las encuentra todas
 - [x] Ficha, sala y Mi cuenta: «Lote 2 de 3 de la subasta R-…» con enlace
+- [x] Recuadro de la ficha pública con varios lotes: «Precio base de los N lotes» (es la suma), en próximo, en vivo y cerrado; con un lote queda igual
 - [ ] Página pública por lote: no existe (la ficha muestra el lote vigente), por eso la lista no enlaza *(decide Jonas / cliente)*
 
 

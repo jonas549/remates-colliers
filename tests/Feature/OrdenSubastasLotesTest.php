@@ -196,6 +196,29 @@ class OrdenSubastasLotesTest extends TestCase
         $this->get('/remates/uno')->assertOk()->assertDontSee('Lotes de esta subasta')->assertDontSee('lote-de-subasta', false);
     }
 
+    public function test_el_recuadro_dice_que_el_precio_base_es_la_suma_de_los_lotes(): void
+    {
+        // Próximo, en vivo y cerrado: en los tres el recuadro muestra la suma (10 + 20 + 30 millones).
+        $estados = ['proximo' => [Remate::ESTADO_PUBLICADO, 1440], 'vivo' => [Remate::ESTADO_PUBLICADO, -10], 'cerrado' => [Remate::ESTADO_FINALIZADO, -600]];
+        foreach ($estados as $nombre => [$estado, $minutos]) {
+            foreach ([3, 1] as $n) {
+                $remate = $this->remate("{$nombre}{$n}", $n, $estado, $minutos);
+                if ($nombre === 'cerrado') {
+                    $remate->lotes()->update(['estado' => Lote::ESTADO_DESIERTO]);
+                }
+                [$suma, $es, $en] = $n === 3
+                    ? ['$60.000.000', 'precio base de los 3 lotes', 'starting price of all 3 lots']
+                    : ['$10.000.000', 'precio base', 'starting price'];
+                foreach (['' => $es, '/en' => $en] as $idioma => $etiqueta) {
+                    $monto = $idioma ? str_replace('.', ',', $suma) : $suma;
+                    $html = $this->get("{$idioma}/remates/{$nombre}{$n}")->assertOk()->getContent();
+                    $caja = Str::squish(strip_tags('<div ' . Str::before(Str::after($html, 'class="detalle-remate__cuerpo"'), 'class="recomendados"')));
+                    $this->assertMatchesRegularExpression('/(^|[^\p{L}])' . $etiqueta . '\s*' . preg_quote($monto, '/') . '/iu', $caja, "{$nombre}, {$n} lote(s), {$idioma}");
+                }
+            }
+        }
+    }
+
     public function test_la_tarjeta_del_listado_nombra_las_direcciones_de_los_lotes(): void
     {
         $this->remate('uno', 1);

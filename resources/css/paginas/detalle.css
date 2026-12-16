@@ -138,6 +138,8 @@
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid #e6eaf1;
   border-bottom: 1px solid #e6eaf1; padding: 14px 0; margin-bottom: 16px;
 }
+/* «Precio base de los N lotes» ocupa dos líneas: los montos de la fila quedan a la misma altura. */
+.detalle-remate__datos--lotes { align-items: end; }
 .detalle-remate__dato-etiqueta { font-size: 11px; letter-spacing: 0.1em; color: #8c95a3; font-weight: 700; }
 .detalle-remate__dato-valor { font-size: 16px; }
 

@@ -165,6 +165,8 @@ return [
         'puja_actual' => 'PUJA ACTUAL',
         'pujas_ultima' => ':total pujas · última hace :hace',
         'precio_base' => 'PRECIO BASE',
+        // Con varios lotes el recuadro muestra la suma: se dice, para que no se lea como el precio del lote que se ve.
+        'precio_base_lotes' => 'PRECIO BASE DE LOS :total LOTES',
         'incremento_minimo' => 'INCREMENTO MÍNIMO',
         'garantia' => 'GARANTÍA',
         'referencia_uf' => 'REFERENCIA UF',
@@ -175,6 +177,7 @@ return [
         'cerrado_aviso' => 'Remate cerrado',
         'resultado' => 'RESULTADO',
         'precio_base_monto' => 'Precio base :monto',
+        'precio_base_lotes_monto' => 'Precio base de los :total lotes :monto',
         'referencia' => 'Referencia:',
         'sin_pujas_aun' => 'aún no hay pujas',
         'inicio' => 'INICIO',

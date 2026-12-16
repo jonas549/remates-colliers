@@ -166,6 +166,8 @@ return [
         'puja_actual' => 'CURRENT BID',
         'pujas_ultima' => ':total bids · last one :hace ago',
         'precio_base' => 'STARTING PRICE',
+        // With several lots the box shows the total: it says so, to avoid reading it as the price of the lot on screen.
+        'precio_base_lotes' => 'STARTING PRICE OF ALL :total LOTS',
         'incremento_minimo' => 'MIN. BID INCREMENT',
         'garantia' => 'BID DEPOSIT',
         'referencia_uf' => 'UF REFERENCE',
@@ -176,6 +178,7 @@ return [
         'cerrado_aviso' => 'Auction closed',
         'resultado' => 'RESULT',
         'precio_base_monto' => 'Starting price :monto',
+        'precio_base_lotes_monto' => 'Starting price of all :total lots :monto',
         'referencia' => 'Reference:',
         'sin_pujas_aun' => 'no bids yet',
         'inicio' => 'START',

@@ -67,8 +67,13 @@ for (const [equipo, ancho, altoVentana] of [['escritorio', 1440, 900], ['celular
     comprobar(`${equipo}: la ficha lista los 3 lotes y destaca uno`, (await filas.count()) === 3 && (await p.locator('.detalle-lotes__fila.es-actual').count()) === 1);
     comprobar(`${equipo}: la ficha dice «Lote 1 de 3 de la subasta ${TRES}»`, (await p.locator('.lote-de-subasta').innerText()).trim() === `Lote 1 de 3 de la subasta ${TRES}`);
     comprobar(`${equipo}: ficha sin scroll horizontal`, (await desborde(p)) <= 0);
+    comprobar(`${equipo}: el recuadro dice que el precio base es el de los 3 lotes`, (await p.locator('.detalle-remate__cuerpo').innerText()).includes('PRECIO BASE DE LOS 3 LOTES'));
     if (movil) comprobar('celular: el enlace a la subasta mide ≥ 44 px', (await alto(p.locator('.lote-de-subasta a'))) >= 44);
     await captura('3b-ficha-publica-inicio');
+    // Ventana alta: así cabe entero sin desplazar la página y la cabecera fija no lo tapa.
+    await p.setViewportSize({ width: ancho, height: 2600 });
+    await captura('3d-ficha-publica-recuadro', p.locator('.detalle-remate__cuerpo'));
+    await p.setViewportSize({ width: ancho, height: altoVentana });
     await p.locator('.lote-de-subasta a').click();
     await p.waitForTimeout(600);
     comprobar(`${equipo}: el enlace lleva a «Lotes de esta subasta»`, await p.locator('#lotes-de-la-subasta').evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + 10, r.top + 5) === e; }));
